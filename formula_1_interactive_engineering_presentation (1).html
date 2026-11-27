@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formula 1: A Moving Engineering Laboratory</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron (Motorsport Headers), Inter (Clean Body), JetBrains Mono (Telemetry Data) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Engineering & Racing Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Orbitron', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        f1: {
+                            red: '#E10600',
+                            redDark: '#990400',
+                            black: '#0A0A0C',
+                            carbon: '#131418',
+                            panel: '#1A1C23',
+                            border: '#2A2D37',
+                            silver: '#D0D0D2',
+                            cyan: '#00F0FF',
+                            amber: '#FFB800'
+                        }
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'flow-dash': 'dashFlow 1.5s linear infinite',
+                        'flow-dash-fast': 'dashFlow 0.6s linear infinite',
+                        'spin-slow': 'spin 8s linear infinite',
+                    },
+                    keyframes: {
+                        dashFlow: {
+                            '0%': { strokeDashoffset: '48' },
+                            '100%': { strokeDashoffset: '0' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0A0A0C;
+            color: #F3F4F6;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* 16:9 Widescreen Projector Stage Mode */
+        body.projector-mode #slidesContainer {
+            aspect-ratio: 16 / 9;
+            max-width: min(96vw, calc((100vh - 125px) * (16 / 9)));
+            max-height: calc(100vh - 125px);
+            margin: auto;
+            border: 1px solid rgba(225, 6, 0, 0.35);
+            border-radius: 1rem;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+            background: rgba(10, 10, 12, 0.65);
+        }
+
+        /* Carbon Fiber Subtle Background Pattern */
+        .carbon-bg {
+            background-color: #0A0A0C;
+            background-image: 
+                radial-gradient(circle at 85% 15%, rgba(225, 6, 0, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 15% 85%, rgba(225, 6, 0, 0.08) 0%, transparent 40%),
+                linear-gradient(45deg, #101115 25%, transparent 25%), 
+                linear-gradient(-45deg, #101115 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #101115 75%), 
+                linear-gradient(-45deg, transparent 75%, #101115 75%);
+            background-size: 100% 100%, 100% 100%, 12px 12px, 12px 12px, 12px 12px, 12px 12px;
+            background-position: 0 0, 0 0, 0 0, 0 6px, 6px -6px, -6px 0px;
+        }
+
+        /* Custom Scrollbar for inner content on mobile */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #E10600;
+            border-radius: 9999px;
+        }
+
+        /* Slide Transitions */
+        .slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(35px) scale(0.985);
+            transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .slide.prev-exit {
+            transform: translateX(-35px) scale(0.985);
+        }
+
+        /* Staggered Bullet Entrance */
+        .slide.active .stagger-item {
+            animation: slideUpFade 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            opacity: 0;
+        }
+        .slide.active .stagger-item:nth-child(1) { animation-delay: 0.08s; }
+        .slide.active .stagger-item:nth-child(2) { animation-delay: 0.16s; }
+        .slide.active .stagger-item:nth-child(3) { animation-delay: 0.24s; }
+        .slide.active .stagger-item:nth-child(4) { animation-delay: 0.32s; }
+        .slide.active .stagger-item:nth-child(5) { animation-delay: 0.40s; }
+        .slide.active .stagger-item:nth-child(6) { animation-delay: 0.48s; }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* F1 Angled Cut Corner Card */
+        .f1-card {
+            background: rgba(22, 24, 30, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.7);
+        }
+
+        .f1-glow {
+            box-shadow: 0 0 25px rgba(225, 6, 0, 0.35);
+        }
+
+        /* Range Slider Customization */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #E10600;
+            border: 2px solid #ffffff;
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 0 10px rgba(225, 6, 0, 0.8);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #2A2D37;
+            border-radius: 999px;
+        }
+
+        /* Active Aero Wing Flap Transitions */
+        .wing-flap {
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+    </style>
+</head>
+<body class="carbon-bg h-screen w-screen flex flex-col justify-between font-sans antialiased selection:bg-f1-red selection:text-white">
+
+    <!-- TOP TELEMETRY HEADER BAR -->
+    <header class="w-full px-4 sm:px-8 py-3 flex items-center justify-between border-b border-white/10 bg-black/60 backdrop-blur-md z-30 shrink-0">
+        <div class="flex items-center gap-3">
+            <!-- Custom F1 Aero Logo SVG -->
+            <div class="w-9 h-9 rounded-lg bg-f1-red flex items-center justify-center shadow-lg shadow-f1-red/30">
+                <svg class="w-6 h-6 text-white" viewBox="0 0 32 32" fill="none">
+                    <path d="M4 21H11L15 11H28L26.5 14.5H17.5L14.5 21H4Z" fill="currentColor"/>
+                    <path d="M18 17H26L25 19.5H17L18 17Z" fill="currentColor" opacity="0.85"/>
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="font-display font-bold text-xs sm:text-sm tracking-widest text-white uppercase">F1 ENGINEERING LAB</span>
+                    <span class="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono bg-f1-red/20 text-f1-red border border-f1-red/40">
+                        <span class="w-1.5 h-1.5 rounded-full bg-f1-red animate-ping"></span> LIVE TELEMETRY
+                    </span>
+                </div>
+                <p class="text-[11px] text-gray-400 hidden sm:block">Faculty of Engineering Technical Presentation</p>
+            </div>
+        </div>
+
+        <!-- Slide Quick Jump & Speaker Notes Toggle -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <button onclick="toggleProjectorMode()" id="projectorBtn" title="Lock 16:9 Widescreen Projector Aspect Ratio"
+                class="px-3 py-1.5 rounded-lg text-xs font-mono border border-f1-red/50 bg-f1-red/20 text-white transition flex items-center gap-1.5">
+                <i class="fa-solid fa-tv text-f1-red"></i>
+                <span class="hidden sm:inline">16:9 Projector</span>
+            </button>
+
+            <button onclick="toggleSpeakerNotes()" id="notesBtn" title="Toggle Presenter Talking Points"
+                class="px-3 py-1.5 rounded-lg text-xs font-mono border border-white/15 bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition flex items-center gap-2">
+                <i class="fa-solid fa-microphone-lines text-f1-red"></i>
+                <span class="hidden sm:inline">Presenter Cue</span>
+            </button>
+
+            <button onclick="toggleSlideOverview()" title="All Slides Grid"
+                class="px-3 py-1.5 rounded-lg text-xs font-mono border border-white/15 bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition flex items-center gap-2">
+                <i class="fa-solid fa-grid-2 text-f1-red"></i>
+                <span id="slideCounterTop" class="font-bold text-white">01 / 13</span>
+            </button>
+
+            <button onclick="toggleFullscreen()" title="Fullscreen Presentation"
+                class="p-2 rounded-lg text-xs border border-white/15 bg-white/5 hover:bg-f1-red hover:border-f1-red text-gray-300 hover:text-white transition">
+                <i class="fa-solid fa-expand"></i>
+            </button>
+        </div>
+    </header>
+
+        <!-- Slide Quick Jump & Fullscreen Controls -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <button onclick="toggleSlideOverview()" title="All Slides Grid"
+                class="px-3 py-1.5 rounded-lg text-xs font-mono border border-white/15 bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition flex items-center gap-2">
+                <i class="fa-solid fa-grid-2 text-f1-red"></i>
+                <span id="slideCounterTop" class="font-bold text-white">01 / 12</span>
+            </button>
+
+            <button onclick="toggleFullscreen()" title="Fullscreen Presentation"
+                class="p-2 rounded-lg text-xs border border-white/15 bg-white/5 hover:bg-f1-red hover:border-f1-red text-gray-300 hover:text-white transition">
+                <i class="fa-solid fa-expand"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- SLIDE OVERVIEW MODAL (Quick Navigation) -->
+    <div id="overviewModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-lg p-6 sm:p-10 overflow-y-auto">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex items-center justify-between mb-6 border-b border-white/10 pb-4">
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-3">
+                    <span class="w-3 h-7 bg-f1-red rounded-sm inline-block"></span>
+                    SLIDE DECK NAVIGATOR
+                </h2>
+                <button onclick="toggleSlideOverview()" class="px-4 py-2 rounded-lg bg-f1-red text-white font-mono text-xs font-bold hover:bg-red-700 transition">
+                    CLOSE [ESC]
+                </button>
+            </div>
+            <div id="overviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN SLIDE VIEWPORT -->
+    <main id="slidesContainer" class="relative flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-4 overflow-hidden">
+
+        <!-- ========================================================= -->
+        <!-- SLIDE 1: TITLE SLIDE                                      -->
+        <!-- ========================================================= -->
+        <section class="slide active flex flex-col justify-center items-start" data-title="Title Slide" data-note="افتتاحية بس، مفيش محتوى تقني. رحب بالدكاترة والزملاء وابدأ بسؤال: إزاي عربية بوزن ~800 كجم تقدر تلف منعطف بسرعة 260 كم/س من غير ما تطير؟">
+            <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center my-auto">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="stagger-item inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-f1-red/15 border border-f1-red/40 text-f1-red font-mono text-xs tracking-widest uppercase">
+                        <i class="fa-solid fa-flag-checkered"></i> Technical Research Presentation
+                    </div>
+
+                    <h1 class="stagger-item font-display text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.1]">
+                        FORMULA 1: <br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-f1-red via-red-500 to-amber-500">
+                            A MOVING ENGINEERING LABORATORY
+                        </span>
+                    </h1>
+
+                    <p class="stagger-item text-lg sm:text-xl text-gray-300 font-light max-w-2xl border-l-2 border-f1-red pl-4">
+                        How a Race Car Integrates Mechanical, Electrical, Materials, and Control Engineering
+                    </p>
+
+                    <!-- Editable Presenter Metadata Pills -->
+                    <div class="stagger-item pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl">
+                        <div class="f1-card rounded-xl p-3 border-t-2 border-t-f1-red">
+                            <span class="block text-[10px] font-mono uppercase text-gray-400">Presented By</span>
+                            <span contenteditable="true" class="text-sm font-semibold text-white outline-none focus:text-f1-red" title="Click to edit">[Your Name / Team]</span>
+                        </div>
+                        <div class="f1-card rounded-xl p-3 border-t-2 border-t-white/30">
+                            <span class="block text-[10px] font-mono uppercase text-gray-400">Department / Course</span>
+                            <span contenteditable="true" class="text-sm font-semibold text-white outline-none focus:text-f1-red" title="Click to edit">Faculty of Engineering</span>
+                        </div>
+                        <div class="f1-card rounded-xl p-3 border-t-2 border-t-white/30">
+                            <span class="block text-[10px] font-mono uppercase text-gray-400">Regulation Era</span>
+                            <span contenteditable="true" class="text-sm font-semibold text-white outline-none focus:text-f1-red" title="Click to edit">2026 Technical Spec</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Animated Hero Wireframe F1 Car SVG -->
+                <div class="lg:col-span-5 flex flex-col items-center justify-center relative">
+                    <div class="w-full f1-card rounded-2xl p-6 relative overflow-hidden border border-f1-red/30 f1-glow">
+                        <div class="flex justify-between items-center text-[11px] font-mono text-gray-400 mb-3">
+                            <span>CHASSIS_SPEC // 2026_AERO</span>
+                            <span class="text-f1-red font-bold">V_MAX: 350+ KM/H</span>
+                        </div>
+                        <!-- Top-Down / Isometric Animated F1 Silhouette SVG -->
+                        <svg viewBox="0 0 420 210" class="w-full h-auto drop-shadow-[0_0_15px_rgba(225,6,0,0.4)]">
+                            <!-- Wind streamlines -->
+                            <path d="M 10 40 Q 150 35 410 45" stroke="#E10600" stroke-width="1.5" stroke-dasharray="12 12" fill="none" class="animate-flow-dash" opacity="0.6"/>
+                            <path d="M 10 105 L 410 105" stroke="#00F0FF" stroke-width="1" stroke-dasharray="8 8" fill="none" class="animate-flow-dash-fast" opacity="0.4"/>
+                            <path d="M 10 170 Q 150 175 410 165" stroke="#E10600" stroke-width="1.5" stroke-dasharray="12 12" fill="none" class="animate-flow-dash" opacity="0.6"/>
+
+                            <!-- Front Wing -->
+                            <path d="M 35 60 L 65 55 L 72 155 L 35 150 Z" fill="#1F222B" stroke="#E10600" stroke-width="2"/>
+                            <!-- Nose Cone -->
+                            <path d="M 65 92 L 155 82 L 155 128 L 65 118 Z" fill="#E10600"/>
+                            <!-- Front Wheels -->
+                            <rect x="92" y="45" width="46" height="22" rx="5" fill="#111" stroke="#666" stroke-width="2"/>
+                            <rect x="92" y="143" width="46" height="22" rx="5" fill="#111" stroke="#666" stroke-width="2"/>
+                            <!-- Suspension Arms -->
+                            <line x1="115" y1="67" x2="135" y2="86" stroke="#999" stroke-width="2"/>
+                            <line x1="115" y1="143" x2="135" y2="124" stroke="#999" stroke-width="2"/>
+                            <!-- Monocoque & Sidepods -->
+                            <path d="M 155 75 C 190 65, 250 70, 310 85 L 310 125 C 250 140, 190 145, 155 135 Z" fill="#181A20" stroke="#ffffff" stroke-width="1.5"/>
+                            <!-- Cockpit & Halo -->
+                            <ellipse cx="205" cy="105" rx="26" ry="13" fill="#0A0A0C" stroke="#E10600" stroke-width="2.5"/>
+                            <line x1="179" y1="105" x2="205" y2="105" stroke="#E10600" stroke-width="3"/>
+                            <!-- Engine Cover Spine -->
+                            <path d="M 232 105 L 335 105" stroke="#E10600" stroke-width="4" stroke-linecap="round"/>
+                            <!-- Rear Wheels -->
+                            <rect x="305" y="42" width="52" height="25" rx="5" fill="#111" stroke="#666" stroke-width="2"/>
+                            <rect x="305" y="143" width="52" height="25" rx="5" fill="#111" stroke="#666" stroke-width="2"/>
+                            <!-- Rear Wing -->
+                            <rect x="358" y="58" width="24" height="94" rx="3" fill="#E10600" stroke="#fff" stroke-width="1.5"/>
+                        </svg>
+                        <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-white/10 text-center font-mono">
+                            <div>
+                                <div class="text-xs text-gray-400">DOWNFORCE</div>
+                                <div class="text-sm font-bold text-f1-red">~5.0 G</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-400">THERMAL EFF.</div>
+                                <div class="text-sm font-bold text-emerald-400">&gt; 50%</div>
+                            </div>
+                            <div>
+                                <div class="text-xs text-gray-400">SENSORS</div>
+                                <div class="text-sm font-bold text-f1-cyan">~300 CH</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SLIDE 2: WHY F1 MATTERS TO ENGINEERS                      -->
+        <!-- ========================================================= -->
+        <section class="slide flex flex-col justify-center" data-title="Why F1 Matters to Engineers" data-note="هنا تحكي المفارقة: عربية بتوصل 300+ كم/س وتثبت في الأرض بقوة أكبر من وزنها 5 مرات. الفورمولا 1 مش مجرد رياضة، دي نظام هندسي متكامل بيشتغل تحت قيود صارمة.">
+            <div class="mb-6">
+                <span class="text-xs font-mono text-f1-red uppercase tracking-widest">01 // SYSTEM OVERVIEW</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Why F1 Matters to Engineers</h2>
+                <p class="text-gray-400 text-base sm:text-lg mt-1">One Car, Five Core Engineering Disciplines</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 my-2">
+                <!-- Discipline 1 -->
+                <div class="stagger-item f1-card rounded-xl p-5 hover:border-f1-red transition-all group cursor-pointer" onclick="goToSlide(2)">
+                    <div class="w-12 h-12 rounded-xl bg-f1-red/15 border border-f1-red/30 flex items-center justify-center text-f1-red text-xl mb-4 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-wind"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-white mb-2">Aerodynamics & Fluid Dynamics</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed">Vortex control, ground effect, and high-speed downforce optimization.</p>
+                    <div class="mt-4 text-[11px] font-mono text-f1-red flex items-center gap-1">
+                        Explore <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- Discipline 2 -->
+                <div class="stagger-item f1-card rounded-xl p-5 hover:border-f1-red transition-all group cursor-pointer" onclick="goToSlide(4)">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 text-xl mb-4 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-white mb-2">Hybrid Power & Energy Systems</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed">&gt;50% thermal efficiency, MGU-K kinetic recovery, and 2026 electrification.</p>
+                    <div class="mt-4 text-[11px] font-mono text-amber-400 flex items-center gap-1">
+                        Explore <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- Discipline 3 -->
+                <div class="stagger-item f1-card rounded-xl p-5 hover:border-f1-red transition-all group cursor-pointer" onclick="goToSlide(6)">
+                    <div class="w-12 h-12 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-400 text-xl mb-4 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-white mb-2">Materials & Structural Mechanics</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed">Anisotropic CFRP monocoque, progressive crash structures, and Ti-6Al-4V Halo.</p>
+                    <div class="mt-4 text-[11px] font-mono text-purple-400 flex items-center gap-1">
+                        Explore <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- Discipline 4 -->
+                <div class="stagger-item f1-card rounded-xl p-5 hover:border-f1-red transition-all group cursor-pointer" onclick="goToSlide(8)">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl mb-4 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-tire"></i><i class="fa-solid fa-gears"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-white mb-2">Vehicle Dynamics & Suspension</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed">Load transfer physics, torsion bars, heave springs, and tire thermal windows.</p>
+                    <div class="mt-4 text-[11px] font-mono text-emerald-400 flex items-center gap-1">
+                        Explore <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- Discipline 5 -->
+                <div class="stagger-item f1-card rounded-xl p-5 hover:border-f1-red transition-all group cursor-pointer" onclick="goToSlide(9)">
+                    <div class="w-12 h-12 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-f1-cyan text-xl mb-4 group-hover:scale-110 transition">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-white mb-2">Control Systems & Telemetry</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed">~300 real-time sensors, microsecond ECU loops, and digital twin modeling.</p>
+                    <div class="mt-4 text-[11px] font-mono text-f1-cyan flex items-center gap-1">
+                        Explore <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Takeaway Banner -->
+            <div class="stagger-item mt-6 f1-card rounded-xl p-4 sm:p-5 border-l-4 border-l-f1-red flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-gradient-to-r from-f1-red/15 to-transparent">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-quote-left text-f1-red text-2xl"></i>
+                    <div>
+                        <span class="text-xs font-mono uppercase text-f1-red font-bold">Core Thesis</span>
+                        <p class="text-base sm:text-lg font-semibold text-white">
+                            F1 is not a sport topic — it is an integrated engineering system operating under extreme constraints.
+                        </p>
+                    </div>
+                </div>
+                <span class="text-xs font-mono text-gray-400 shrink-0">Click any card to jump <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i></span>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SLIDE 3: AERODYNAMICS - THE CORE TRADE-OFF (INTERACTIVE)  -->
+        <!-- ========================================================= -->
+        <section class="slide flex flex-col justify-center" data-title="Aerodynamics: Downforce vs. Drag" data-note="ركّز هنا على الـ Trade-off بين الـ Downforce والـ Drag. حرك السلايدر قدام الدكتور عشان تشرح إزاي بنغير زاوية الجناح حسب نوع الحلبة (موناكو vs مونزا).">
+            <div class="mb-4">
+                <span class="text-xs font-mono text-f1-red uppercase tracking-widest">02 // AERODYNAMICS & FLUID DYNAMICS</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Aerodynamics: The Core Trade-off</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- Concise Slide Bullets (Left) -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="stagger-item f1-card rounded-xl p-4 border-l-4 border-l-f1-red">
+                        <h3 class="font-display font-bold text-sm uppercase text-f1-red mb-2">Downforce vs. Drag</h3>
+                        <ul class="space-y-2.5 text-sm text-gray-200">
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-arrow-down text-f1-red mt-1"></i>
+                                <span><strong>Downforce</strong> presses tires into track → higher cornering grip without mass</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-wind text-amber-400 mt-1"></i>
+                                <span><strong>Drag</strong> resists forward motion → limits straight-line top speed</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-scale-balanced text-f1-cyan mt-1"></i>
+                                <span><strong>Objective:</strong> Maximize L/D ratio (Downforce / Drag) per circuit</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-gauge-high text-emerald-400 mt-1"></i>
+                                <span>At high speed, downforce reaches <strong>~5× car weight</strong></span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="stagger-item grid grid-cols-2 gap-3">
+                        <div class="f1-card rounded-xl p-3.5">
+                            <div class="text-xs font-mono text-f1-cyan font-bold mb-1">GROUND EFFECT</div>
+                            <p class="text-xs text-gray-300">Low-pressure zone under floor generates high downforce with minimal drag penalty.</p>
+                        </div>
+                        <div class="f1-card rounded-xl p-3.5">
+                            <div class="text-xs font-mono text-amber-400 font-bold mb-1">R&D VALIDATION</div>
+                            <p class="text-xs text-gray-300">CFD simulations + 60% scale Wind Tunnel (strictly capped by FIA).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Wind Tunnel Simulator (Right) -->
+                <div class="lg:col-span-7 f1-card rounded-2xl p-5 border border-white/15">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="font-mono text-xs uppercase text-white font-bold flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-f1-red animate-pulse"></span>
+                            Interactive Wind Tunnel: Wing Angle of Attack
+                        </span>
+                        <span id="circuitPresetLabel" class="px-2.5 py-1 rounded bg-f1-red/20 border border-f1-red/40 font-mono text-xs text-f1-red font-bold">
+                            BALANCED SETUP (SILVERSTONE)
+                        </span>
+                    </div>
+
+                    <!-- SVG Wind Tunnel Canvas -->
+                    <div class="bg-black/70 rounded-xl p-3 border border-white/10 relative overflow-hidden">
+                        <svg id="windTunnelSvg" viewBox="0 0 500 210" class="w-full h-44 sm:h-52">
+                            <!-- Grid lines -->
+                            <defs>
+                                <pattern id="aeroGrid" width="25" height="25" patternUnits="userSpaceOnUse">
+                                    <path d="M 25 0 L 0 0 0 25" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+                                </pattern>
+                            </defs>
+                            <rect width="500" height="210" fill="url(#aeroGrid)" />
+
+                            <!-- Road Surface -->
+                            <line x1="0" y1="185" x2="500" y2="185" stroke="#4B5563" stroke-width="3"/>
+
+                            <!-- Airflow Streamlines (Dynamic Paths updated via JS) -->
+                            <path id="streamTop1" d="M 10 35 Q 240 35 490 25" stroke="#00F0FF" stroke-width="2" stroke-dasharray="14 10" fill="none" class="animate-flow-dash"/>
+                            <path id="streamTop2" d="M 10 65 Q 230 65 490 45" stroke="#00F0FF" stroke-width="2" stroke-dasharray="14 10" fill="none" class="animate-flow-dash"/>
+                            <!-- Ground Effect Underfloor Venturi Streamline -->
+                            <path id="streamFloor" d="M 10 172 L 160 172 Q 250 179 340 165 L 490 150" stroke="#E10600" stroke-width="2.5" stroke-dasharray="10 8" fill="none" class="animate-flow-dash-fast"/>
+
+                            <!-- Low Pressure Zone Glow under floor -->
+                            <ellipse id="groundEffectGlow" cx="250" cy="177" rx="95" ry="6" fill="#E10600" opacity="0.55"/>
+
+                            <!-- Car Floor / Chassis Schematic -->
+                            <path d="M 110 165 L 360 165 L 390 148 L 340 148 L 280 125 L 170 135 L 110 158 Z" fill="#1F242D" stroke="#9CA3AF" stroke-width="1.5"/>
+
+                            <!-- Rear Wing Mainplane + Dynamic Flap -->
+                            <g id="rearWingGroup" transform="translate(365, 85)">
+                                <!-- Endplate -->
+                                <rect x="-5" y="-15" width="35" height="55" rx="4" fill="rgba(255,255,255,0.08)" stroke="#6B7280" stroke-width="1"/>
+                                <!-- Adjustable Airfoil -->
+                                <path id="wingAirfoil" d="M 0 15 Q 15 12 30 0 L 28 8 Q 14 18 0 19 Z" fill="#E10600" stroke="#FFFFFF" stroke-width="1"/>
+                            </g>
+
+                            <!-- Downforce Vector Arrow -->
+                            <g id="downforceVector" transform="translate(250, 55)">
+                                <line x1="0" y1="0" x2="0" y2="55" stroke="#E10600" stroke-width="4"/>
+                                <polygon points="-7,50 7,50 0,64" fill="#E10600"/>
+                                <text x="12" y="32" fill="#E10600" font-family="JetBrains Mono" font-size="11" font-weight="bold">DOWNFORCE (Fz)</text>
+                            </g>
+
+                            <!-- Drag Vector Arrow -->
+                            <g id="dragVector" transform="translate(415, 95)">
+                                <line x1="0" y1="0" x2="45" y2="0" stroke="#FFB800" stroke-width="3.5"/>
+                                <polygon points="42,-6 42,6 54,0" fill="#FFB800"/>
+                                <text x="0" y="-10" fill="#FFB800" font-family="JetBrains Mono" font-size="10" font-weight="bold">DRAG (Fx)</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Interactive Wing Angle Slider & Live Metrics -->
+                    <div class="mt-4 space-y-3">
+                        <div class="flex items-center justify-between text-xs font-mono">
+                            <span class="text-gray-400"><i class="fa-solid fa-gauge-simple-high text-amber-400"></i> Low Drag (Monza)</span>
+                            <span class="text-white font-bold">Wing Angle: <span id="wingAngleVal" class="text-f1-red">22°</span></span>
+                            <span class="text-gray-400">High Downforce (Monaco) <i class="fa-solid fa-turn-down text-f1-red"></i></span>
+                        </div>
+                        <input type="range" id="wingSlider" min="5" max="40" value="22" class="w-full" oninput="updateAeroSim(this.value)">
+
+                        <div class="grid grid-cols-3 gap-3 pt-1 font-mono text-center">
+                            <div class="bg-black/50 rounded-lg p-2 border border-white/10">
+                                <span class="text-[10px] text-gray-400 block">DOWNFORCE LOAD</span>
+                                <span id="dfMetric" class="text-sm sm:text-base font-bold text-f1-red">24.5 kN (3.1 G)</span>
+                            </div>
+                            <div class="bg-black/50 rounded-lg p-2 border border-white/10">
+                                <span class="text-[10px] text-gray-400 block">TOP SPEED (Vmax)</span>
+                                <span id="speedMetric" class="text-sm sm:text-base font-bold text-amber-400">334 km/h</span>
+                            </div>
+                            <div class="bg-black/50 rounded-lg p-2 border border-white/10">
+                                <span class="text-[10px] text-gray-400 block">AERO EFFICIENCY (L/D)</span>
+                                <span id="ldMetric" class="text-sm sm:text-base font-bold text-f1-cyan">4.15</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SLIDE 4: 2026 ACTIVE AERODYNAMICS (INTERACTIVE)           -->
+        <!-- ========================================================= -->
+        <section class="slide flex flex-col justify-center" data-title="2026 Active Aerodynamics" data-note="سلايد بتوضح نقلة قوانين 2026: الأجنحة الأمامية والخلفية بتتحرك أوتوماتيك حسب مكان العربية في الحلبة (Z-Mode للمنعطفات و X-Mode للخطوط المستقيمة) وده بيستبدل الـ DRS.">
+            <div class="mb-4">
+                <span class="text-xs font-mono text-f1-red uppercase tracking-widest">03 // 2026 REGULATION EVOLUTION</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Aerodynamics: 2026 Active Aero</h2>
+                <p class="text-gray-400 text-sm sm:text-base">Wings That Dynamically Change Geometry</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="stagger-item f1-card rounded-xl p-5 space-y-3 border-l-4 border-l-f1-red">
+                        <div class="flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-full bg-f1-red/20 text-f1-red flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                            <p class="text-sm text-gray-200"><strong>Dual-Wing Actuation:</strong> Both front & rear wing elements adjust angle based on track zone.</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-full bg-f1-red/20 text-f1-red flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                            <p class="text-sm text-gray-200"><strong>Corner Mode (Z-Mode):</strong> Flaps closed for maximum downforce and braking stability.</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-full bg-f1-cyan/20 text-f1-cyan flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                            <p class="text-sm text-gray-200"><strong>Straight Mode (X-Mode):</strong> Flaps flatten to cut drag by up to 55% and boost efficiency.</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                            <p class="text-sm text-gray-200"><strong>Replaces DRS:</strong> Shifts from overtaking aid to continuous energy & aero optimization.</p>
+                        </div>
+                    </div>
+
+                    <div class="stagger-item f1-card rounded-xl p-4 bg-amber-500/10 border border-amber-500/30">
+                        <div class="text-xs font-mono text-amber-400 font-bold mb-1">
+                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> CONTROL ENGINEERING CHALLENGE
+                        </div>
+                        <p class="text-xs text-gray-200">
+                            Requires hydraulic/electric actuation within milliseconds, deterministic fail-safe closure before braking zones, and aero-balance synchronization front-to-rear.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Interactive Z-Mode vs X-Mode Switcher -->
+                <div class="lg:col-span-7 f1-card rounded-2xl p-5 border border-white/15">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <span class="font-mono text-xs text-gray-300 uppercase font-bold">Interactive 2026 Aero Controller</span>
+                        <div class="flex rounded-xl bg-black/80 p-1 border border-white/15">
+                            <button id="btnZMode" onclick="setActiveAeroMode('Z')" class="px-4 py-1.5 rounded-lg font-mono text-xs font-bold bg-f1-red text-white transition">
+                                Z-MODE (CORNERS)
+                            </button>
+                            <button id="btnXMode" onclick="setActiveAeroMode('X')" class="px-4 py-1.5 rounded-lg font-mono text-xs font-bold text-gray-400 hover:text-white transition">
+                                X-MODE (STRAIGHTS)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Animated Car Side Profile Showing Front & Rear Wing Flaps -->
+                    <div class="bg-black/75 rounded-xl p-4 border border-white/10 relative">
+                        <svg viewBox="0 0 520 200" class="w-full h-44 sm:h-52">
+                            <!-- Track line -->
+                            <line x1="0" y1="175" x2="520" y2="175" stroke="#374151" stroke-width="3"/>
+
+                            <!-- Airflow particles -->
+                            <path id="aero26Stream1" d="M 10 60 Q 180 55 510 35" stroke="#E10600" stroke-width="2" stroke-dasharray="12 10" fill="none" class="animate-flow-dash"/>
+                            <path id="aero26Stream2" d="M 10 110 Q 250 105 510 75" stroke="#E10600" stroke-width="2" stroke-dasharray="12 10" fill="none" class="animate-flow-dash"/>
+
+                            <!-- Car Side Silhouette -->
+                            <path d="M 75 152 L 155 132 L 245 112 L 325 112 L 425 135 L 435 158 L 95 162 Z" fill="#1C2029" stroke="#9CA3AF" stroke-width="1.5"/>
+                            <!-- Halo -->
+                            <path d="M 225 115 Q 250 96 278 112" fill="none" stroke="#E10600" stroke-width="4" stroke-linecap="round"/>
+
+                            <!-- Wheels -->
+                            <circle cx="145" cy="153" r="22" fill="#111" stroke="#6B7280" stroke-width="3"/>
+                            <circle cx="145" cy="153" r="10" fill="#222" stroke="#E10600" stroke-width="1.5"/>
+                            <circle cx="385" cy="153" r="22" fill="#111" stroke="#6B7280" stroke-width="3"/>
+                            <circle cx="385" cy="153" r="10" fill="#222" stroke="#E10600" stroke-width="1.5"/>
+
+                            <!-- FRONT WING ACTIVE FLAP -->
+                            <g transform="translate(68, 148)">
+                                <rect x="-18" y="4" width="28" height="5" rx="2" fill="#6B7280"/>
+                                <g id="frontFlap2026" class="wing-flap" style="transform-origin: 8px 2px; transform: rotate(-28deg);">
+                                    <rect x="-14" y="-4" width="24" height="5" rx="2" fill="#E10600" stroke="#fff" stroke-width="0.8"/>
+                                </g>
+                                <text x="-35" y="-22" fill="#fff" font-family="JetBrains Mono" font-size="10" font-weight="bold">FRONT FLAP</text>
+                            </g>
+
+                            <!-- REAR WING ACTIVE FLAP -->
+                            <g transform="translate(432, 92)">
+                                <!-- Pillar -->
+                                <line x1="0" y1="15" x2="-10" y2="45" stroke="#6B7280" stroke-width="3"/>
+                                <!-- Mainplane -->
+                                <rect x="-12" y="10" width="32" height="6" rx="2" fill="#6B7280"/>
+                                <!-- Active Upper Element -->
+                                <g id="rearFlap2026" class="wing-flap" style="transform-origin: 18px 6px; transform: rotate(-34deg);">
+                                    <rect x="-10" y="0" width="30" height="6" rx="2" fill="#E10600" stroke="#fff" stroke-width="0.8"/>
+                                </g>
+                                <text x="-25" y="-18" fill="#fff" font-family="JetBrains Mono" font-size="10" font-weight="bold">REAR FLAP</text>
+                            </g>
+
+                            <!-- Mode Status Callout inside SVG -->
+                            <text id="svgAeroStatus" x="20" y="28" fill="#E10600" font-family="Orbitron" font-size="13" font-weight="bold">
+                                ACTIVE STATE: HIGH DOWNFORCE (CORNERING)
+                            </text>
+                        </svg>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 mt-4 text-center font-mono">
+                        <div class="bg-black/50 p-2.5 rounded-xl border border-white/10">
+                            <span class="text-[10px] text-gray-400 block">FRONT & REAR FLAPS</span>
+                            <span id="flapStateText" class="text-xs sm:text-sm font-bold text-f1-red">CLOSED (HIGH AoA)</span>
+                        </div>
+                        <div class="bg-black/50 p-2.5 rounded-xl border border-white/10">
+                            <span class="text-[10px] text-gray-400 block">DRAG REDUCTION</span>
+                            <span id="dragDeltaText" class="text-xs sm:text-sm font-bold text-white">0% (BASELINE)</span>
+                        </div>
+                        <div class="bg-black/50 p-2.5 rounded-xl border border-white/10">
+                            <span class="text-[10px] text-gray-400 block">FAIL-SAFE TRIGGER</span>
+                            <span class="text-xs sm:text-sm font-bold text-emerald-400">BRAKE / LIFT-OFF</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SLIDE 5: HYBRID POWER UNIT - EFFICIENCY FIRST             -->
+        <!-- ========================================================= -->
+        <section class="slide flex flex-col justify-center" data-title="Hybrid Power Unit: Efficiency First" data-note="وضّح للدكاترة إن المعيار الهندسي في F1 مش القوة الخام، المعيار هو الكفاءة الحرارية (Thermal Efficiency) اللي وصلت فوق 50% مقارنة بـ 30% في العربيات العادية.">
+            <div class="mb-4">
+                <span class="text-xs font-mono text-f1-red uppercase tracking-widest">04 // THERMODYNAMICS & ENERGY SYSTEMS</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Hybrid Power Unit: Efficiency First</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- Left Column: Key Concepts -->
+                <div class="lg:col-span-6 space-y-4">
+                    <div class="stagger-item f1-card rounded-xl p-5 border-l-4 border-l-emerald-400">
+                        <h3 class="font-display font-bold text-base text-white mb-2">Thermal Efficiency Is the Core Metric</h3>
+                        <p class="text-sm text-gray-300 mb-3">
+                            Fraction of fuel chemical energy converted into useful mechanical shaft work—achieved via <strong>turbulent jet pre-chamber ignition</strong> and waste energy recovery.
+                        </p>
+                        <!-- Animated Efficiency Comparison Bars -->
+                        <div class="space-y-3 pt-1">
+                            <div>
+                                <div class="flex justify-between text-xs font-mono mb-1">
+                                    <span class="text-emerald-400 font-bold">F1 Hybrid Power Unit</span>
+                                    <span class="text-emerald-400 font-bold">&gt; 50% Efficiency</span>
+                                </div>
+                                <div class="w-full h-3 bg-black/70 rounded-full overflow-hidden border border-white/10">
+                                    <div class="h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full" style="width: 52%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-mono mb-1">
+                                    <span class="text-gray-400">Conventional Passenger ICE</span>
+                                    <span class="text-gray-400">25% – 35% Efficiency</span>
+                                </div>
+                                <div class="w-full h-3 bg-black/70 rounded-full overflow-hidden border border-white/10">
+                                    <div class="h-full bg-gray-500 rounded-full" style="width: 30%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stagger-item grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="f1-card rounded-xl p-4 border-t-2 border-t-f1-cyan">
+                            <div class="text-xs font-mono text-f1-cyan font-bold mb-1">MGU-K (KINETIC)</div>
+                            <p class="text-xs text-gray-300 leading-relaxed">
+                                Coupled to crankshaft. Recovers kinetic energy under braking → deploys as electrical torque during acceleration.
+                            </p>
+                        </div>
+                        <div class="f1-card rounded-xl p-4 border-t-2 border-t-amber-400">
+                            <div class="text-xs font-mono text-amber-400 font-bold mb-1">MGU-H (HEAT — PRE-2026)</div>
+                            <p class="text-xs text-gray-300 leading-relaxed">
+                                Coupled to turbo shaft. Harvested exhaust enthalpy & eliminated turbo lag (removed in 2026 for cost/relevance).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Animated Energy Flow Diagram -->
+                <div class="lg:col-span-6 f1-card rounded-2xl p-5 border border-white/15">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="font-mono text-xs text-white font-bold uppercase">ERS Energy Flow Architecture</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="setErsFlow('harvest')" id="btnHarvest" class="px-2.5 py-1 rounded text-[11px] font-mono font-bold bg-f1-cyan/20 text-f1-cyan border border-f1-cyan/50">
+                                BRAKING (HARVEST)
+                            </button>
+                            <button onclick="setErsFlow('deploy')" id="btnDeploy" class="px-2.5 py-1 rounded text-[11px] font-mono font-bold bg-white/5 text-gray-400 border border-white/10">
+                                ACCEL (DEPLOY)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-black/75 rounded-xl p-4 border border-white/10">
+                        <svg viewBox="0 0 460 230" class="w-full h-52">
+                            <!-- ICE Block -->
+                            <rect x="25" y="30" width="125" height="65" rx="10" fill="#1F242D" stroke="#E10600" stroke-width="2"/>
+                            <text x="87" y="58" text-anchor="middle" fill="#fff" font-family="Orbitron" font-size="12" font-weight="bold">1.6L V6 ICE</text>
+                            <text x="87" y="76" text-anchor="middle" fill="#E10600" font-family="JetBrains Mono" font-size="10">Pre-Chamber Ignition</text>
+
+                            <!-- MGU-K Block -->
+                            <rect x="25" y="135" width="125" height="65" rx="10" fill="#1F242D" stroke="#00F0FF" stroke-width="2"/>
+                            <text x="87" y="163" text-anchor="middle" fill="#fff" font-family="Orbitron" font-size="12" font-weight="bold">MGU-K</text>
+                            <text x="87" y="181" text-anchor="middle" fill="#00F0FF" font-family="JetBrains Mono" font-size="10">Kinetic Motor-Gen</text>
+
+                            <!-- Control Electronics -->
+                            <rect x="190" y="82" width="110" height="65" rx="10" fill="#1F242D" stroke="#FFB800" stroke-width="2"/>
+                            <text x="245" y="110" text-anchor="middle" fill="#fff" font-family="Orbitron" font-size="11" font-weight="bold">CONTROL</text>
+                            <text x="245" y="126" text-anchor="middle" fill="#FFB800" font-family="JetBrains Mono" font-size="10">Inverter / ECU</text>
+
+                            <!-- Energy Store (Battery) -->
+                            <rect x="335" y="82" width="105" height="65" rx="10" fill="#1F242D" stroke="#10B981" stroke-width="2"/>
+                            <text x="387" y="110" text-anchor="middle" fill="#fff" font-family="Orbitron" font-size="11" font-weight="bold">BATTERY</text>
+                            <text x="387" y="126" text-anchor="middle" fill="#10B981" font-family="JetBrains Mono" font-size="10">Energy Store</text>
+
+                            <!-- Mechanical Coupling ICE <-> MGU-K -->
+                            <line x1="87" y1="95" x2="87" y2="135" stroke="#9CA3AF" stroke-width="4"/>
+                            <text x="95" y="118" fill="#9CA3AF" font-family="JetBrains Mono" font-size="9">CRANKSHAFT</text>
+
+                            <!-- Animated Power Flow Paths -->
+                            <path id="ersPath1" d="M 150 167 L 245 167 L 245 147" stroke="#00F0FF" stroke-width="3" stroke-dasharray="10 8" fill="none" class="animate-flow-dash"/>
+                            <path id="ersPath2" d="M 300 115 L 335 115" stroke="#00F0FF" stroke-width="3" stroke-dasharray="10 8" fill="none" class="animate-flow-dash"/>
+
+                            <text id="ersFlowCaption" x="230" y="218" text-anchor="middle" fill="#00F0FF" font-family="JetBrains Mono" font-size="11" font-weight="bold">
+                                REGENERATIVE BRAKING: WHEELS → MGU-K → BATTERY
+                            </text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SLIDE 6: 2026 POWER UNIT ARCHITECTURE SHIFT               -->
+        <!-- ========================================================= -->
+        <section class="slide flex flex-col justify-center" data-title="2026 Power Unit Architecture" data-note="سلايد قوية تربط F1 بصناعة السيارات الحديثة: التحول لتوزيع 50/50 تقريباً بين الاحتراق الداخلي والكهرباء (350 كيلوواط كهرباء) ومضاعفة استرجاع الطاقة لـ 8.5 ميجاجول في اللفة.">
+            <div class="mb-4">
+                <span class="text-xs font-mono text-f1-red uppercase tracking-widest">05 // ELECTRIFICATION ROADMAP</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Power Unit: 2026 Architecture Shift</h2>
+                <p class="text-gray-400 text-sm sm:text-base">Near 50/50 Internal Combustion & Electric Power Split</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- Interactive Era Toggle Comparison -->
+                <div class="lg:col-span-7 f1-card rounded-2xl p-6 border border-white/15">
+                    <div class="flex items-center justify-between mb-5">
+                        <span class="font-mono text-xs uppercase text-gray-300 font-bold">Power Output Distribution (~750 kW / 1,006 hp)</span>
+                        <div class="flex rounded-lg bg-black/80 p-1 border border-white/15">
+                            <button id="btnPu2026" onclick="setPuEra('2026')" class="px-3 py-1 rounded text-xs font-mono font-bold bg-f1-red text-white transition">2026 SPEC</button>
+                            <button id="btnPu2025" onclick="setPuEra('2025')" class="px-3 py-1 rounded text-xs font-mono font-bold text-gray-400 hover:text-white transition">2014–2025 SPEC</button>
+                        </div>
+                    </div>
+
+                    <!-- Stacked Power Split Bar -->
+                    <div class="space-y-2 mb-6">
+                        <div class="flex justify-between font-mono text-xs font-bold">
+                            <span class="text-f1-red" id="iceLabel">ICE (1.6L V6): 400 kW (53%)</span>
+                            <span class="text-f1-cyan" id="elecLabel">MGU-K ELECTRIC: 350 kW (47%)</span>
+                        </div>
+                        <div class="w-full h-10 bg-black rounded-xl overflow-hidden flex p-1 border border-white/15">
+                            <div id="iceBar" class="h-full bg-gradient-to-r from-f1-redDark to-f1-red rounded-l-lg flex items-center justify-center font-display font-bold text-xs text-white transition-all duration-500" style="width: 53.3%">
+                                536 HP
+                            </div>
+                            <div id="elecBar" class="h-full bg-gradient-to-r from-cyan-600 to-f1-cyan rounded-r-lg flex items-center justify-center font-display font-bold text-xs text-black transition-all duration-500" style="width: 46.7%">
+                                469 HP
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Key Quantitative Shifts -->
+                    <div class="grid grid-cols-3 gap-3 font-mono">
+                        <div class="bg-black/60 rounded-xl p-3.5 border border-white/10 text-center">
+                            <span class="text-[10px] text-gray-400 block">MGU-K POWER</span>
+                            <span id="mgukStat" class="text-lg sm:text-xl font-bold text-f1-cyan">350 kW</span>
+                            <span id="mgukSub" class="text-[10px] text-emerald-400 block">+192% vs 2025</span>
+                        </div>
+                        <div class="bg-black/60 rounded-xl p-3.5 border border-white/10 text-center">
+                            <span class="text-[10px] text-gray-400 block">RECOVERY / LAP</span>
+                            <span id="recoveryStat" class="text-lg sm:text-xl font-bold text-amber-400">8.5 MJ</span>
+                            <span id="recoverySub" class="text-[10px] text-emerald-400 block">2.1× More Energy</span>
+                        </div>
+                        <div class="bg-black/60 rounded-xl p-3.5 border border-white/10 text-center">
+                            <span class="text-[10px] text-gray-400 block">FUEL SPEC</span>
+                            <span id="fuelStat" class="text-lg sm:text-xl font-bold text-emerald-400">100%</span>
+                            <span id="fuelSub" class="text-[10px] text-gray-400 block">Sustainable Fuel</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Takeaway Bullets -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="stagger-item f1-card rounded-xl p-5 space-y-3 border-l-4 border-l-f1-cyan">
+                        <h3 class="font-display font-bold text-base text-white">Key 2026 Powertrain Numbers</h3>
+                        <ul class="space-y-2.5 text-sm text-gray-200">
+                            <li class="flex items-center justify-between border-b border-white/10 pb-2">
+                                <span class="text-gray-400">Internal Combustion (ICE)</span>
+                                <span class="font-mono font-bold text-white">~400 kW (536 hp)</span>
+                            </li>
+                            <li class="flex items-center justify-between border-b border-white/10 pb-2">
+                                <span class="text-gray-400">Electric MGU-K Output</span>
+                                <span class="font-mono font-bold text-f1-cyan">350 kW (469 hp)</span>
+                            </li>
+                            <li class="flex items-center justify-between border-b border-white/10 pb-2">
+                                <span class="text-gray-400">Total System Output</span>
+                                <span class="font-mono font-bold text-f1-red">~750 kW (~1,006 hp)</span>
+                            </li>
+                            <li class="flex items-center justify-between">
+                                <span class="text-gray-400">Energy Recovery / Lap</span>
+                                <span class="font-mono font-bold text-amber-400">4 MJ → 8.5 MJ</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="stagger-item f1-card rounded-xl p-4 bg-gradient-to-r from-cyan-500/15 to-transparent border border-cyan-500/30">
+                        <div class="text-xs font-mono text-f1-cyan font-bold uppercase mb-1">Industry Alignment</div>
+                        <p class="text-sm text-gray-200">
+                            F1 aligns directly with automotive electrification & sustainable fuels — serving as a high-speed R&D testbed.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SLIDE 7: MATERIALS - CARBON FIBER MONOCOQUE               -->
+        <!-- ========================================================= -->
+        <section class="slide flex flex-col justify-center" data-title="Materials: Carbon Fiber Monocoque" data-note="ركّز على خاصية الـ Anisotropy (تباين الخواص حسب اتجاه الألياف) — دي النقطة الهندسية اللي بتميز المواد المركبة عن المعادن المتجانسة زي الألومنيوم.">
+            <div class="mb-4">
+                <span class="text-xs font-mono text-f1-red uppercase tracking-widest">06 // MATERIALS SCIENCE & COMPOSITES</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Materials: Carbon Fiber Monocoque</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- Left Column: CFRP Engineering Properties -->
+                <div class="lg:col-span-6 space-y-4">
+                    <div class="stagger-item f1-card rounded-xl p-5 border-l-4 border-l-purple-500 space-y-3">
+                        <h3 class="font-display font-bold text-base text-white">Why Carbon Fiber Reinforced Polymer (CFRP)?</h3>
+                        <ul class="space-y-2.5 text-sm text-gray-200">
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-layer-group text-purple-400 mt-1"></i>
+                                <span><strong>Anisotropic Property:</strong> Fibers oriented along exact principal stress vectors.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-compass-drafting text-f1-cyan mt-1"></i>
+                                <span><strong>Ply Stacking (0°, +45°, −45°, 90°):</strong> Balances bending stiffness vs. torsional rigidity.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-feather-pointed text-emerald-400 mt-1"></i>
+                                <span><strong>Specific Strength:</strong> Superior strength-to-weight ratio far beyond aerospace aluminum.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-clock-rotate-left text-f1-red mt-1"></i>
+                                <span><strong>Historical Benchmark (1981):</strong> First full carbon monocoque achieved <strong>2× torsional stiffness</strong> of aluminum.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Manufacturing Pipeline -->
+                    <div class="stagger-item f1-card rounded-xl p-4">
+                        <span class="text-xs font-mono text-gray-400 uppercase block mb-2.5">Fabrication Pipeline</span>
+                        <div class="flex items-center justify-between text-xs font-mono gap-1">
+                            <div class="flex-1 bg-black/60 p-2.5 rounded-lg border border-white/10 text-center">
+                                <i class="fa-solid fa-scroll text-purple-400 block mb-1"></i>
+                                <span class="font-bold text-white block">Prepreg Layup</span>
+                                <span class="text-[10px] text-gray-400">Precision Molds</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-f1-red"></i>
+                            <div class="flex-1 bg-black/60 p-2.5 rounded-lg border border-white/10 text-center">
+                                <i class="fa-solid fa-honeycomb text-amber-400 fa-border-all block mb-1"></i>
+                                <span class="font-bold text-white block">Honeycomb Core</span>
+                                <span class="text-[10px] text-gray-400">Sandwich Panel</span>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-f1-red"></i>
+                            <div class="flex-1 bg-black/60 p-2.5 rounded-lg border border-white/10 text-center">
+                                <i class="fa-solid fa-temperature-high text-f1-red block mb-1"></i>
+                                <span class="font-bold text-white block">Autoclave Cure</span>
+                                <span class="text-[10px] text-gray-400">Heat + Pressure</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive Anisotropic Ply Orientation Visualizer -->
+                <div class="lg:col-span-6 f1-card rounded-2xl p-5 border border-white/15">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="font-mono text-xs text-white font-bold uppercase">Interactive Composite Ply Layup</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="highlightPly('0')" class="px-2.5 py-1 rounded text-xs font-mono bg-f1-red/20 text-f1-red border border-f1-red/40 hover:bg-f1-red hover:text-white transition">0° Bending</button>
+                            <button onclick="highlightPly('45')" class="px-2.5 py-1 rounded text-xs font-mono bg-cyan-500/20 text-f1-cyan border border-cyan-500/40 hover:bg-cyan-500 hover:text-black transition">±45° Torsion</button>
+                            <button onclick="highlightPly('all')" class="px-2.5 py-1 rounded text-xs font-mono bg-white/10 text-white hover:bg-white/20 transition">All Plies</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-black/75 rounded-xl p-4 border border-white/10 flex flex-col items-center">
+                        <svg viewBox="0 0 400 210" class="w-full h-44 sm:h-48">
+                            <!-- Layer 1: 0° Longitudinal Fibers -->
+                            <g id="ply0" transition="opacity 0.3s">
+                                <rect x="40" y="20" width="320" height="32" rx="6" fill="#1F242D" stroke="#E10600" stroke-width="1.5"/>
+                                <line x1="55" y1="30" x2="345" y2="30" stroke="#E10600" stroke-width="2" stroke-dasharray="16 6"/>
+                                <line x1="55" y1="42" x2="345" y2="42" stroke="#E10600" stroke-width="2" stroke-dasharray="16 6"/>
+                                <text x="348" y="15" text-anchor="end" fill="#E10600" font-family="JetBrains Mono" font-size="10" font-weight="bold">0° PLY (AXIAL / BENDING LOAD)</text>
+                            </g>
+
+                            <!-- Layer 2: +45° / -45° Shear & Torsion Fibers -->
+                            <g id="ply45">
+                                <rect x="40" y="68" width="320" height="36" rx="6" fill="#1F242D" stroke="#00F0FF" stroke-width="1.5"/>
+                                <path d="M 60 100 L 90 72 M 110 100 L 140 72 M 160 100 L 190 72 M 210 100 L 240 72 M 260 100 L 290 72 M 310 100 L 340 72" stroke="#00F0FF" stroke-width="2"/>
+                                <path d="M 90 100 L 60 72 M 140 100 L 110 72 M 190 100 L 160 72 M 240 100 L 210 72 M 290 100 L 260 72 M 340 100 L 310 72" stroke="#00F0FF" stroke-width="1.5" opacity="0.65"/>
+                                <text x="348" y="63" text-anchor="end" fill="#00F0FF" font-family="JetBrains Mono" font-size="10" font-weight="bold">±45° PLIES (TORSIONAL & SHEAR RIGIDITY)</text>
+                            </g>
+
+                            <!-- Layer 3: Nomex / Aluminum Honeycomb Core -->
+                            <g id="plyCore">
+                                <rect x="40" y="122" width="320" height="44" rx="6" fill="#292218" stroke="#FFB800" stroke-width="1.5"/>
+                                <path d="M 55 122 L 55 166 M 85 122 L 85 166 M 115 122 L 115 166 M 145 122 L 145 166 M 175 122 L 175 166 M 205 122 L 205 166 M 235 122 L 235 166 M 265 122 L 265 166 M 295 122 L 295 166 M 325 122 L 325 166" stroke="#FFB800" stroke-width="1.5" opacity="0.7"/>
+                                <text x="200" y="148" text-anchor="middle" fill="#FFB800" font-family="Orbitron" font-size="11" font-weight="bold">HONEYCOMB SANDWICH CORE</text>
+                            </g>
+
+                            <!-- Bottom Skin -->
+                            <rect x="40" y="176" width="320" height="16" rx="4" fill="#1F242D" stroke="#A855F7" stroke-width="1.5"/>
+                        </svg>
+                        <p id="plyCaption" class="text-xs font-mono text-gray-300 text-center mt-1">
+                            Sandwich Panel Structure: High flexural rigidity (EI) at ultra-low areal density.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SLIDE 8: SAFETY - CRASH STRUCTURES & TITANIUM HALO        -->
+        <!-- ========================================================= -->
+        <section class="slide flex flex-col justify-center" data-title="Safety: Crash Structures & Halo" data-note="اذكر رقم الـ 125 كيلو نيوتن (ما يعادل وزن أتوبيس دورين أو ~12.7 طن) على جزء وزنه 9 كيلو جرام فقط. ووضّح الفرق بين خلية البقاء الصلبة ومناطق امتصاص الصدمات.">
+            <div class="mb-4">
+                <span class="text-xs font-mono text-f1-red uppercase tracking-widest">07 // SOLID MECHANICS & IMPACT ENGINEERING</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Safety: Crash Structures & Titanium Halo</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- Left Column: Two Philosophies -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="stagger-item f1-card rounded-xl p-4 border-l-4 border-l-white">
+                        <h3 class="font-display font-bold text-sm uppercase text-white mb-2">Dual Safety Design Philosophy</h3>
+                        <div class="space-y-2.5 text-sm text-gray-200">
+                            <p><strong class="text-emerald-400">1. Survival Cell (Monocoque):</strong> Ultra-rigid enclosure → zero intrusion into cockpit space.</p>
+                            <p><strong class="text-amber-400">2. Sacrificial Crash Structures:</strong> Front, side & rear cones deform/delaminate progressively → dissipate kinetic energy ($E_k = \frac{1}{2}mv^2$) over time.</p>
+                        </div>
+                    </div>
+
+                    <div class="stagger-item f1-card rounded-xl p-4 border-l-4 border-l-f1-red">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-display font-bold text-sm uppercase text-f1-red">The Halo (Grade 5 Titanium Ti-6Al-4V)</h3>
+                            <span class="px-2 py-0.5 rounded bg-f1-red/20 font-mono text-xs font-bold text-f1-red">MASS: ~9–10 KG</span>
+                        </div>
+                        <ul class="space-y-1.5 text-xs sm:text-sm text-gray-200">
+                            <li>• Acts as <strong>primary structural load path</strong> into CFRP chassis</li>
+                            <li>• Deflects large debris & prevents barrier intrusion</li>
+                            <li>• Proven in real-world high-G impacts (e.g., Bahrain 2020, 67G)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive FIA Static Load Tester -->
+                <div class="lg:col-span-7 f1-card rounded-2xl p-5 border border-white/15">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="font-mono text-xs text-white font-bold uppercase">Interactive FIA Halo Static Load Test</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="triggerHaloLoad('frontal')" id="btnLoadFrontal" class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-f1-red text-white">125 kN Frontal</button>
+                            <button onclick="triggerHaloLoad('lateral')" id="btnLoadLateral" class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-white/10 text-gray-300 hover:text-white">93 kN Lateral</button>
+                            <button onclick="triggerHaloLoad('vertical')" id="btnLoadVertical" class="px-2.5 py-1 rounded text-xs font-mono font-bold bg-white/10 text-gray-300 hover:text-white">116 kN Vertical</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-black/75 rounded-xl p-4 border border-white/10">
+                        <svg viewBox="0 0 460 200" class="w-full h-44 sm:h-48">
+                            <!-- Monocoque Tub Base -->
+                            <path d="M 90 155 L 360 155 L 385 110 L 140 125 Z" fill="#1F242D" stroke="#6B7280" stroke-width="2"/>
+                            <text x="245" y="143" text-anchor="middle" fill="#9CA3AF" font-family="JetBrains Mono" font-size="10">REINFORCED CFRP SURVIVAL CELL</text>
+
+                            <!-- Titanium Halo Arch -->
+                            <path d="M 165 123 L 220 75 Q 285 65 340 112" fill="none" stroke="#E5E7EB" stroke-width="9" stroke-linecap="round"/>
+                            <path d="M 165 123 L 220 75 Q 285 65 340 112" fill="none" stroke="#E10600" stroke-width="2" stroke-dasharray="6 4"/>
+
+                            <!-- Structural Load Path Dispersion Lines -->
+                            <path d="M 220 75 L 165 123 L 120 150" stroke="#00F0FF" stroke-width="2" stroke-dasharray="6 4" class="animate-flow-dash"/>
+                            <path d="M 275 72 L 340 112 L 365 150" stroke="#00F0FF" stroke-width="2" stroke-dasharray="6 4" class="animate-flow-dash"/>
+
+                            <!-- Dynamic Applied Force Vector -->
+                            <g id="haloForceArrow" transform="translate(135, 35)">
+                                <line x1="0" y1="0" x2="72" y2="35" stroke="#E10600" stroke-width="5"/>
+                                <polygon points="65,39 74,26 82,40" fill="#E10600"/>
+                                <text id="haloForceLabel" x="-10" y="-8" fill="#E10600" font-family="Orbitron" font-size="12" font-weight="bold">F = 125 kN (~12.7 TONNES)</text>
+                            </g>
+
+                            <!-- Stress Gauge Readout -->
+                            <rect x="20" y="165" width="420" height="24" rx="5" fill="#111" stroke="#2A2D37"/>
+                            <text id="haloTestResult" x="230" y="181" text-anchor="middle" fill="#10B981" font-family="JetBrains Mono" font-size="11" font-weight="bold">
+                                STATUS: PASS — MAX ELASTIC DEFLECTION &lt; 5 MM (ZERO FAILURE)
+                            </text>
+                        </svg>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 mt-3 text-center font-mono">
+                        <div class="bg-black/50 p-2 rounded-lg border border-white/10">
+                            <span class="text-[10px] text-gray-400 block">FRONTAL LOAD</span>
+                            <span class="text-sm font-bold text-f1-red">125 kN</span>
+                        </div>
+                        <div class="bg-black/50 p-2 rounded-lg border border-white/10">
+                            <span class="text-[10px] text-gray-400 block">LATERAL LOAD</span>
+                            <span class="text-sm font-bold text-amber-400">93 kN</span>
+                        </div>
+                        <div class="bg-black/50 p-2 rounded-lg border border-white/10">
+                            <span class="text-[10px] text-gray-400 block">VERTICAL LOAD</span>
+                            <span class="text-sm font-bold text-f1-cyan">116 kN</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SLIDE 9: VEHICLE DYNAMICS - BALANCE & LOAD TRANSFER       -->
+        <!-- ========================================================= -->
+        <section class="slide flex flex-col justify-center" data-title="Vehicle Dynamics & Suspension" data-note="وضّح إن كل الشغل الهندسي في العربية (أجنحة، محرك، شاسيه) بينتهي عند 4 مساحات تلامس للإطارات بحجم كف الإيد. وشرح دور الجاذبية المنخفضة والـ Camber.">
+            <div class="mb-4">
+                <span class="text-xs font-mono text-f1-red uppercase tracking-widest">08 // MULTI-BODY DYNAMICS & FRICTION PHYSICS</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Vehicle Dynamics: Balance & Load Transfer</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- Left Column: Suspension & Tire Physics -->
+                <div class="lg:col-span-6 space-y-4">
+                    <div class="stagger-item f1-card rounded-xl p-4 border-l-4 border-l-emerald-400">
+                        <h3 class="font-display font-bold text-sm uppercase text-emerald-400 mb-2">Cornering Is About Load, Not Just Power</h3>
+                        <ul class="space-y-2 text-xs sm:text-sm text-gray-200">
+                            <li>• <strong>Ultra-Low Center of Gravity (CG):</strong> Minimizes lateral & longitudinal load transfer ($\Delta F_z = \frac{m \cdot a_y \cdot h_{CG}}{t}$).</li>
+                            <li>• <strong>Negative Front Camber:</strong> Compensates for chassis roll to maximize tire contact patch in turns.</li>
+                            <li>• <strong>Torsion Bars & Heave Springs:</strong> Decouple vertical aero platform stiffness from roll compliance.</li>
+                            <li>• <strong>Anti-Roll Bars (ARB):</strong> Tune front-to-rear lateral load transfer distribution (understeer/oversteer balance).</li>
+                        </ul>
+                    </div>
+
+                    <div class="stagger-item f1-card rounded-xl p-4 border-l-4 border-l-f1-red">
+                        <h3 class="font-display font-bold text-sm uppercase text-f1-red mb-1.5">Tires = The Sole Interface With the Track</h3>
+                        <p class="text-xs sm:text-sm text-gray-300">
+                            All engineering outputs pass through <strong>4 palm-sized contact patches</strong>. Friction coefficient ($\mu$) is non-linear and peaks within a narrow thermal window (~95°C–110°C).
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive Cornering Lateral G Simulator -->
+                <div class="lg:col-span-6 f1-card rounded-2xl p-5 border border-white/15">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="font-mono text-xs text-white font-bold uppercase">Interactive Cornering Load Transfer</span>
+                        <span id="cornerGLabel" class="font-mono text-xs font-bold text-f1-red">LATERAL ACCEL: 3.5 G</span>
+                    </div>
+
+                    <!-- Front-View Suspension & Contact Patch SVG -->
+                    <div class="bg-black/75 rounded-xl p-4 border border-white/10">
+                        <svg viewBox="0 0 420 190" class="w-full h-44">
+                            <!-- Asphalt Track -->
+                            <line x1="20" y1="165" x2="400" y2="165" stroke="#4B5563" stroke-width="3"/>
+
+                            <!-- Left Tire (Inside) -->
+                            <rect x="75" y="95" width="44" height="70" rx="6" fill="#111" stroke="#6B7280" stroke-width="2"/>
+                            <!-- Inside Contact Patch Load Bar -->
+                            <rect id="innerPatch" x="72" y="167" width="50" height="8" rx="2" fill="#00F0FF"/>
+                            <text id="innerLoadText" x="97" y="186" text-anchor="middle" fill="#00F0FF" font-family="JetBrains Mono" font-size="10">32% LOAD</text>
+
+                            <!-- Right Tire (Outside - Heavily Loaded) -->
+                            <rect x="301" y="95" width="44" height="70" rx="6" fill="#111" stroke="#E10600" stroke-width="2"/>
+                            <!-- Outside Contact Patch Load Bar -->
+                            <rect id="outerPatch" x="298" y="167" width="50" height="8" rx="2" fill="#E10600"/>
+                            <text id="outerLoadText" x="323" y="186" text-anchor="middle" fill="#E10600" font-family="JetBrains Mono" font-size="10" font-weight="bold">68% LOAD</text>
+
+                            <!-- Chassis & Pushrod Suspension Group (Tilts subtly with Lateral G) -->
+                            <g id="chassisRollGroup" style="transform-origin: 210px 135px; transform: rotate(2.5deg); transition: transform 0.2s;">
+                                <!-- Double Wishbones & Pushrods -->
+                                <line x1="119" y1="115" x2="170" y2="120" stroke="#9CA3AF" stroke-width="2.5"/>
+                                <line x1="119" y1="145" x2="170" y2="145" stroke="#9CA3AF" stroke-width="2.5"/>
+                                <line x1="301" y1="115" x2="250" y2="120" stroke="#9CA3AF" stroke-width="2.5"/>
+                                <line x1="301" y1="145" x2="250" y2="145" stroke="#9CA3AF" stroke-width="2.5"/>
+
+                                <!-- Monocoque Front Bulkhead -->
+                                <path d="M 168 105 L 252 105 L 245 152 L 175 152 Z" fill="#1F242D" stroke="#FFFFFF" stroke-width="1.5"/>
+                                <!-- Front Wing -->
+                                <rect x="70" y="150" width="280" height="5" rx="2" fill="#E10600"/>
+
+                                <!-- Center of Gravity Marker -->
+                                <circle cx="210" cy="134" r="7" fill="#FFB800" stroke="#000" stroke-width="1.5"/>
+                                <text x="210" y="96" text-anchor="middle" fill="#FFB800" font-family="JetBrains Mono" font-size="10" font-weight="bold">LOW CG (h ≈ 290mm)</text>
+                            </g>
+
+                            <!-- Centrifugal Force Arrow -->
+                            <g transform="translate(230, 50)">
+                                <line x1="0" y1="0" x2="65" y2="0" stroke="#E10600" stroke-width="3"/>
+                                <polygon points="62,-5 62,5 74,0" fill="#E10600"/>
+                                <text x="0" y="-8" fill="#E10600" font-family="JetBrains Mono" font-size="10" font-weight="bold">LATERAL FORCE (Fy)</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <div class="mt-3 space-y-2">
+                        <div class="flex justify-between text-xs font-mono text-gray-400">
+                            <span>Straight Line (0.0 G)</span>
+                            <span>High-Speed Corner (5.0 G)</span>
+                        </div>
+                        <input type="range" min="0" max="50" value="35" class="w-full" oninput="updateCornerSim(this.value)">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SLIDE 10: CONTROL, TELEMETRY & SOFTWARE (LIVE STREAM)     -->
+        <!-- ========================================================= -->
+        <section class="slide flex flex-col justify-center" data-title="Control, Telemetry & Software" data-note="اربط هنا الهندسة الميكانيكية بهندسة الحاسبات والتحكم والاتصالات: 300 حساس بيبعتوا بيانات لحظية للـ Pit Wall والمصنع، وكمبيوتر مركزي (ECU) بياخد قرارات في أجزاء من الميكروثانية.">
+            <div class="mb-4">
+                <span class="text-xs font-mono text-f1-red uppercase tracking-widest">09 // EMBEDDED SYSTEMS & DATA ENGINEERING</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Control, Telemetry & Software</h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <!-- Left Column: Bullet Points -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="stagger-item f1-card rounded-xl p-5 border-l-4 border-l-f1-cyan space-y-3">
+                        <h3 class="font-display font-bold text-base text-white">The Car as a Rolling Data Center</h3>
+                        <ul class="space-y-2.5 text-sm text-gray-200">
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-satellite-dish text-f1-cyan mt-1"></i>
+                                <span><strong>~300 Onboard Sensors:</strong> Temps, pressures, laser ride height, strain gauges, wheel speeds.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-wifi text-emerald-400 mt-1"></i>
+                                <span><strong>Real-Time RF Telemetry:</strong> Streams live packets to Pit Wall & Mission Control factory.</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-microchip text-f1-red mt-1"></i>
+                                <span><strong>Standard ECU:</strong> Deterministic execution in <strong>microseconds</strong> (engine maps, ERS, diff, gearbox, active aero).</span>
+                            </li>
+                            <li class="flex items-start gap-2.5">
+                                <i class="fa-solid fa-diagram-project text-amber-400 mt-1"></i>
+                                <span><strong>Digital Twin Loop:</strong> Live empirical data updates physics models for pit & energy strategy.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Right Column: Live Simulated Pit-Wall Telemetry Console -->
+                <div class="lg:col-span-7 f1-card rounded-2xl p-5 border border-f1-cyan/30 bg-black/80">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2.5 mb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span class="font-mono text-xs font-bold text-white">PIT-WALL TELEMETRY STREAM // CHASSIS_01</span>
+                        </div>
+                        <span class="font-mono text-[11px] text-f1-cyan">SAMPLE RATE: 1000 Hz</span>
+                    </div>
+
+                    <!-- Live Gauges Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3 font-mono">
+                        <div class="bg-f1-panel p-2.5 rounded-lg border border-white/10">
+                            <span class="text-[10px] text-gray-400 block">SPEED</span>
+                            <span id="telSpeed" class="text-lg font-bold text-white">312 <small class="text-xs text-gray-400">km/h</small></span>
+                        </div>
+                        <div class="bg-f1-panel p-2.5 rounded-lg border border-white/10">
+                            <span class="text-[10px] text-gray-400 block">ICE RPM</span>
+                            <span id="telRpm" class="text-lg font-bold text-f1-red">11,840</span>
+                        </div>
+                        <div class="bg-f1-panel p-2.5 rounded-lg border border-white/10">
+                            <span class="text-[10px] text-gray-400 block">ERS SOC</span>
+                            <span id="telSoc" class="text-lg font-bold text-emerald-400">78.4%</span>
+                        </div>
+                        <div class="bg-f1-panel p-2.5 rounded-lg border border-white/10">
+                            <span class="text-[10px] text-gray-400 block">FL TIRE TEMP</span>
+                            <span id="telTire" class="text-lg font-bold text-amber-400">102.4°C</span>
+                        </div>
+                    </div>
+
+                    <!-- Live Scrolling Oscilloscope Canvas -->
+                    <div class="bg-black rounded-xl p-2 border border-white/10 relative">
+                        <canvas id="telemetryCanvas" class="w-full h-36 block"></canvas>
+                        <div class="flex justify-between text-[10px] font-mono px-2 pt-1">
+                            <span class="text-f1-red">■ Throttle / MGU-K Deployment</span>
+                            <span class="text-f1-cyan">■ Suspension Ride Height (mm)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SLIDE 11: ENGINEERING DISCIPLINES MAP                     -->
+        <!-- ========================================================= -->
+        <section class="slide flex flex-col justify-center" data-title="Engineering Disciplines Map" data-note="سلايد الربط الأكاديمي — بتلخص إزاي كل قسم في كلية الهندسة ليه تطبيق مباشر جوه عربية الفورمولا 1. ممتازة كمرجع سريع قدام لجنة الدكاترة.">
+            <div class="mb-5">
+                <span class="text-xs font-mono text-f1-red uppercase tracking-widest">10 // PEDAGOGICAL INTEGRATION</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Engineering Disciplines Map</h2>
+                <p class="text-gray-400 text-sm sm:text-base">One Vehicle, Every Faculty Department</p>
+            </div>
+
+            <div class="f1-card rounded-2xl overflow-hidden border border-white/15">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-f1-red/20 border-b border-f1-red/40 font-display text-xs sm:text-sm uppercase text-white">
+                                <th class="py-3.5 px-4 sm:px-6">F1 Subsystem</th>
+                                <th class="py-3.5 px-4 sm:px-6">Core Engineering Discipline</th>
+                                <th class="py-3.5 px-4 sm:px-6">Transferable Engineering Principle</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/10 text-xs sm:text-sm">
+                            <tr class="stagger-item hover:bg-white/5 transition">
+                                <td class="py-3.5 px-4 sm:px-6 font-bold text-white flex items-center gap-2.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-f1-red"></span> Aerodynamics / CFD
+                                </td>
+                                <td class="py-3.5 px-4 sm:px-6 font-mono text-f1-red">Fluid Mechanics</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-gray-300">Turbulence modeling, constrained L/D trade-off optimization</td>
+                            </tr>
+                            <tr class="stagger-item hover:bg-white/5 transition">
+                                <td class="py-3.5 px-4 sm:px-6 font-bold text-white flex items-center gap-2.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Hybrid Power Unit
+                                </td>
+                                <td class="py-3.5 px-4 sm:px-6 font-mono text-amber-400">Thermodynamics / Electrical Eng.</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-gray-300">Thermal efficiency (&gt;50%), high-power kinetic energy recovery</td>
+                            </tr>
+                            <tr class="stagger-item hover:bg-white/5 transition">
+                                <td class="py-3.5 px-4 sm:px-6 font-bold text-white flex items-center gap-2.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span> Monocoque / Halo
+                                </td>
+                                <td class="py-3.5 px-4 sm:px-6 font-mono text-purple-400">Materials / Solid Mechanics</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-gray-300">Anisotropic composite design, progressive crash energy absorption</td>
+                            </tr>
+                            <tr class="stagger-item hover:bg-white/5 transition">
+                                <td class="py-3.5 px-4 sm:px-6 font-bold text-white flex items-center gap-2.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Suspension / Tires
+                                </td>
+                                <td class="py-3.5 px-4 sm:px-6 font-mono text-emerald-400">Vehicle Dynamics / Mechanics</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-gray-300">Multi-body kinematics, load transfer, non-linear friction physics</td>
+                            </tr>
+                            <tr class="stagger-item hover:bg-white/5 transition">
+                                <td class="py-3.5 px-4 sm:px-6 font-bold text-white flex items-center gap-2.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-f1-cyan"></span> Telemetry / ECU
+                                </td>
+                                <td class="py-3.5 px-4 sm:px-6 font-mono text-f1-cyan">Embedded Systems / Software Eng.</td>
+                                <td class="py-3.5 px-4 sm:px-6 text-gray-300">Microsecond deterministic real-time control, digital twin loops</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SLIDE 12: CONCLUSION                                      -->
+        <!-- ========================================================= -->
+        <section class="slide flex flex-col justify-center" data-title="Conclusion">
+            <div class="mb-6">
+                <span class="text-xs font-mono text-f1-red uppercase tracking-widest">11 // SYNTHESIS & TAKEAWAY</span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Conclusion: F1 as an Engineering Case Study</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div class="stagger-item f1-card rounded-xl p-5 border-t-2 border-t-f1-red">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-9 h-9 rounded-lg bg-f1-red/20 text-f1-red flex items-center justify-center font-bold">01</div>
+                        <h3 class="font-display font-bold text-base text-white">Dense System Integration</h3>
+                    </div>
+                    <p class="text-sm text-gray-300">Five core engineering disciplines operating simultaneously at physical limits inside a single ~800 kg platform.</p>
+                </div>
+
+                <div class="stagger-item f1-card rounded-xl p-5 border-t-2 border-t-amber-400">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">02</div>
+                        <h3 class="font-display font-bold text-base text-white">Innovation Under Strict Constraints</h3>
+                    </div>
+                    <p class="text-sm text-gray-300">Cost caps, CFD/wind tunnel limits, and 2026 rule resets mirror real-world industrial R&D budgets and deadlines.</p>
+                </div>
+
+                <div class="stagger-item f1-card rounded-xl p-5 border-t-2 border-t-f1-cyan">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-9 h-9 rounded-lg bg-cyan-500/20 text-f1-cyan flex items-center justify-center font-bold">03</div>
+                        <h3 class="font-display font-bold text-base text-white">Direct Technology Transfer</h3>
+                    </div>
+                    <p class="text-sm text-gray-300">High-efficiency hybrids, sustainable fuels, carbon composites, and active safety directly advance commercial mobility.</p>
+                </div>
+
+                <div class="stagger-item f1-card rounded-xl p-5 border-t-2 border-t-emerald-400">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">04</div>
+                        <h3 class="font-display font-bold text-base text-white">Data-Driven Engineering Culture</h3>
+                    </div>
+                    <p class="text-sm text-gray-300">Continuous validation between CFD/FEA simulations and empirical track telemetry sets the gold standard for digital twins.</p>
+                </div>
+            </div>
+
+            <div class="stagger-item f1-card rounded-2xl p-6 bg-gradient-to-r from-f1-red/25 via-f1-panel to-f1-panel border border-f1-red/50 text-center">
+                <p class="font-display text-xl sm:text-2xl font-extrabold text-white tracking-wide">
+                    “Drivers pilot the machine — <span class="text-f1-red">Engineering wins the championship.</span>”
+                </p>
+            </div>
+
+            <!-- Subtle Team Credit Footer on Final Slide -->
+            <div class="absolute bottom-3 left-0 right-0 text-center">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 font-mono text-[11px] tracking-widest uppercase text-gray-400">
+                    <span class="w-1.5 h-1.5 rounded-full bg-f1-red"></span>
+                    Powered by <strong class="text-white font-display tracking-wider">Yami Team</strong>
+                </span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BOTTOM PROGRESS & NAVIGATION CONTROLS -->
+    <footer class="w-full px-4 sm:px-8 py-3 border-t border-white/10 bg-black/70 backdrop-blur-md z-30 shrink-0">
+        <!-- F1 Sector Progress Bar -->
+        <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden mb-2.5">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-f1-redDark via-f1-red to-amber-500 transition-all duration-300" style="width: 8.33%"></div>
+        </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div class="stagger-item f1-card rounded-xl p-5 border-t-2 border-t-f1-red">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-9 h-9 rounded-lg bg-f1-red/20 text-f1-red flex items-center justify-center font-bold">01</div>
+                        <h3 class="font-display font-bold text-base text-white">Dense System Integration</h3>
+                    </div>
+                    <p class="text-sm text-gray-300">Five core engineering disciplines operating simultaneously at physical limits inside a single ~800 kg platform.</p>
+                </div>
+
+                <div class="stagger-item f1-card rounded-xl p-5 border-t-2 border-t-amber-400">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">02</div>
+                        <h3 class="font-display font-bold text-base text-white">Innovation Under Strict Constraints</h3>
+                    </div>
+                    <p class="text-sm text-gray-300">Cost caps, CFD/wind tunnel limits, and 2026 rule resets mirror real-world industrial R&D budgets and deadlines.</p>
+                </div>
+
+                <div class="stagger-item f1-card rounded-xl p-5 border-t-2 border-t-f1-cyan">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-9 h-9 rounded-lg bg-cyan-500/20 text-f1-cyan flex items-center justify-center font-bold">03</div>
+                        <h3 class="font-display font-bold text-base text-white">Direct Technology Transfer</h3>
+                    </div>
+                    <p class="text-sm text-gray-300">High-efficiency hybrids, sustainable fuels, carbon composites, and active safety directly advance commercial mobility.</p>
+                </div>
+
+                <div class="stagger-item f1-card rounded-xl p-5 border-t-2 border-t-emerald-400">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">04</div>
+                        <h3 class="font-display font-bold text-base text-white">Data-Driven Engineering Culture</h3>
+                    </div>
+                    <p class="text-sm text-gray-300">Continuous validation between CFD/FEA simulations and empirical track telemetry sets the gold standard for digital twins.</p>
+                </div>
+            </div>
+
+            <div class="stagger-item f1-card rounded-2xl p-6 bg-gradient-to-r from-f1-red/25 via-f1-panel to-f1-panel border border-f1-red/50 text-center">
+                <p class="font-display text-xl sm:text-2xl font-extrabold text-white tracking-wide">
+                    “Drivers pilot the machine — <span class="text-f1-red">Engineering wins the championship.</span>”
+                </p>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SLIDE 13: Q&A / REFERENCES                                -->
+        <!-- ========================================================= -->
+        <section class="slide flex flex-col justify-center" data-title="Q&A & References" data-note="اشكر الدكاترة والحضور وافتح باب الأسئلة. خليك جاهز لأي سؤال عن الـ Trade-offs (Downforce vs Drag أو الوزن vs الصلابة).">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-6 space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-f1-red/20 border border-f1-red/40 text-f1-red font-mono text-xs">
+                        <i class="fa-solid fa-flag-checkered"></i> END OF SESSION
+                    </div>
+                    <h2 class="font-display text-4xl sm:text-5xl font-black text-white leading-tight">
+                        THANK YOU.<br>
+                        <span class="text-f1-red">QUESTIONS & DISCUSSION</span>
+                    </h2>
+                    <p class="text-gray-300 text-base">
+                        Prepared for Faculty of Engineering Technical Seminar — Ready for Q&A on Aerodynamics, Hybrid Powertrains, Composites, and Control Systems.
+                    </p>
+
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        <button onclick="goToSlide(0)" class="px-5 py-2.5 rounded-xl bg-f1-red hover:bg-red-700 text-white font-mono text-xs font-bold transition flex items-center gap-2 shadow-lg shadow-f1-red/30">
+                            <i class="fa-solid fa-rotate-left"></i> RESTART PRESENTATION
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-6 f1-card rounded-2xl p-5 border border-white/15">
+                    <h3 class="font-display font-bold text-sm uppercase text-f1-red mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-book-bookmark"></i> Technical References
+                    </h3>
+                    <ul class="space-y-2.5 text-xs text-gray-300 font-mono">
+                        <li class="p-2.5 rounded-lg bg-black/50 border border-white/5">
+                            [1] FIA & Formula 1 Technical Regulations — <em>2026 Aerodynamics & Power Unit Architecture</em> (2025/2026).
+                        </li>
+                        <li class="p-2.5 rounded-lg bg-black/50 border border-white/5">
+                            [2] IEEE Xplore — <em>Enhancements of Thermal Efficiency for F1 Race: Pre-Chamber Ignition & ERS</em> (2024).
+                        </li>
+                        <li class="p-2.5 rounded-lg bg-black/50 border border-white/5">
+                            [3] Università di Modena e Reggio Emilia — <em>Suspension Setup & Vehicle Dynamics Parameters in F1</em>.
+                        </li>
+                        <li class="p-2.5 rounded-lg bg-black/50 border border-white/5">
+                            [4] FIA Safety Department — <em>Ti-6Al-4V Halo Structural Testing & CFRP Impact Absorption Analysis</em> (2025/2026).
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Subtle Team Credit Footer on Final Slide -->
+            <div class="absolute bottom-3 left-0 right-0 text-center">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 font-mono text-[11px] tracking-widest uppercase text-gray-400">
+                    <span class="w-1.5 h-1.5 rounded-full bg-f1-red"></span>
+                    Powered by <strong class="text-white font-display tracking-wider">Yami Team</strong>
+                </span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BOTTOM PROGRESS & NAVIGATION CONTROLS -->
+    <footer class="w-full px-4 sm:px-8 py-3 border-t border-white/10 bg-black/70 backdrop-blur-md z-30 shrink-0">
+        <!-- F1 Sector Progress Bar -->
+        <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden mb-2.5">
+            <div id="progressBar" class="h-full bg-gradient-to-r from-f1-redDark via-f1-red to-amber-500 transition-all duration-300" style="width: 7.69%"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2 text-xs font-mono text-gray-400">
+                <span class="hidden sm:inline">USE</span>
+                <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white border border-white/15">←</kbd>
+                <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white border border-white/15">→</kbd>
+                <span class="hidden sm:inline">OR SWIPE TO NAVIGATE</span>
+            </div>
+
+            <!-- Slide Dots (Desktop) -->
+            <div id="slideDots" class="hidden md:flex items-center gap-1.5">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Prev / Next Buttons -->
+            <div class="flex items-center gap-2">
+                <button onclick="prevSlide()" id="prevBtn"
+                    class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-30 disabled:pointer-events-none text-white font-mono text-xs font-bold transition flex items-center gap-2">
+                    <i class="fa-solid fa-chevron-left"></i> PREV
+                </button>
+                <button onclick="nextSlide()" id="nextBtn"
+                    class="px-5 py-2 rounded-xl bg-f1-red hover:bg-red-700 disabled:opacity-30 disabled:pointer-events-none text-white font-mono text-xs font-bold transition flex items-center gap-2 shadow-lg shadow-f1-red/30">
+                    NEXT <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // SLIDE DECK STATE & NAVIGATION ENGINE
+        // ==========================================
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+
+        const progressBar = document.getElementById('progressBar');
+        const slideCounterTop = document.getElementById('slideCounterTop');
+        const slideDotsContainer = document.getElementById('slideDots');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const overviewGrid = document.getElementById('overviewGrid');
+
+        // Build Bottom Dots & Overview Modal Cards
+        slides.forEach((slide, index) => {
+            // Bottom Dot
+            const dot = document.createElement('button');
+            dot.className = `h-2 rounded-full transition-all duration-300 ${index === 0 ? 'w-6 bg-f1-red' : 'w-2 bg-white/25 hover:bg-white/50'}`;
+            dot.title = `Slide ${index + 1}: ${slide.dataset.title}`;
+            dot.onclick = () => goToSlide(index);
+            slideDotsContainer.appendChild(dot);
+
+            // Overview Grid Card
+            const card = document.createElement('button');
+            card.className = 'f1-card rounded-xl p-4 text-left hover:border-f1-red transition group';
+            card.innerHTML = `
+                <div class="flex items-center justify-between mb-2">
+                    <span class="font-mono text-xs font-bold text-f1-red">SLIDE ${String(index + 1).padStart(2, '0')}</span>
+                    <i class="fa-solid fa-arrow-right text-gray-500 group-hover:text-f1-red transition"></i>
+                </div>
+                <div class="font-display font-bold text-sm text-white">${slide.dataset.title}</div>
+            `;
+            card.onclick = () => {
+                goToSlide(index);
+                toggleSlideOverview();
+            };
+            overviewGrid.appendChild(card);
+        });
+
+        function updateUI() {
+            slides.forEach((slide, idx) => {
+                slide.classList.remove('active', 'prev-exit');
+                if (idx === currentSlide) {
+                    slide.classList.add('active');
+                } else if (idx < currentSlide) {
+                    slide.classList.add('prev-exit');
+                }
+            });
+
+            // Update Progress Bar & Counter
+            const pct = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = `${pct}%`;
+            slideCounterTop.textContent = `${String(currentSlide + 1).padStart(2, '0')} / ${String(totalSlides).padStart(2, '0')}`;
+
+            // Update Dots
+            const dots = slideDotsContainer.children;
+            for (let i = 0; i < dots.length; i++) {
+                dots[i].className = `h-2 rounded-full transition-all duration-300 ${i === currentSlide ? 'w-6 bg-f1-red' : 'w-2 bg-white/25 hover:bg-white/50'}`;
+            }
+
+            // Update Buttons
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+
+            // Trigger Telemetry Canvas resize when entering Slide 10 (index 9)
+            if (currentSlide === 9) {
+                resizeTelemetryCanvas();
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateUI();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateUI();
+            }
+        }
+
+        function goToSlide(index) {
+            if (index >= 0 && index < totalSlides) {
+                currentSlide = index;
+                updateUI();
+            }
+        }
+
+        // Keyboard Navigation (ignore when editing title metadata)
+        document.addEventListener('keydown', (e) => {
+            if (document.activeElement && document.activeElement.isContentEditable) return;
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'Escape') {
+                document.getElementById('overviewModal').classList.add('hidden');
+            }
+        });
+
+        // Touch Swipe Support for Mobile/Tablets
+        let touchStartX = 0;
+        let touchEndX = 0;
+        const container = document.getElementById('slidesContainer');
+        container.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+        container.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            if (touchStartX - touchEndX > 55) nextSlide();
+            if (touchEndX - touchStartX > 55) prevSlide();
+        }, { passive: true });
+
+        // Presenter Cue & Overview Toggles
+        function toggleSpeakerNotes() {
+            const panel = document.getElementById('speakerNotesPanel');
+            panel.classList.toggle('hidden');
+        }
+
+        function toggleSlideOverview() {
+            const modal = document.getElementById('overviewModal');
+            modal.classList.toggle('hidden');
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+        // Overview & Fullscreen Toggles
+        function toggleSlideOverview() {
+            const modal = document.getElementById('overviewModal');
+            modal.classList.toggle('hidden');
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        // Auto-enable 16:9 Projector Mode on Desktop/Laptop screens
+        if (window.innerWidth >= 1024) {
+            document.body.classList.add('projector-mode');
+        }
+
+        // ==========================================
+        // SLIDE 3: INTERACTIVE WIND TUNNEL SIMULATOR
+        // ==========================================
+        function updateAeroSim(angle) {
+            angle = parseInt(angle);
+            document.getElementById('wingAngleVal').textContent = `${angle}°`;
+
+            // Calculate realistic aero trade-off metrics
+            const downforceKn = (14 + angle * 0.48).toFixed(1);
+            const gForce = (downforceKn / 7.8).toFixed(1);
+            const topSpeed = Math.round(356 - angle * 0.95);
+            const ldRatio = (4.85 - (angle - 5) * 0.038).toFixed(2);
+
+            document.getElementById('dfMetric').textContent = `${downforceKn} kN (${gForce} G)`;
+            document.getElementById('speedMetric').textContent = `${topSpeed} km/h`;
+            document.getElementById('ldMetric').textContent = ldRatio;
+
+            // Update Circuit Preset Badge
+            const badge = document.getElementById('circuitPresetLabel');
+            if (angle <= 15) {
+                badge.textContent = 'LOW DRAG SETUP (MONZA)';
+                badge.className = 'px-2.5 py-1 rounded bg-amber-500/20 border border-amber-500/40 font-mono text-xs text-amber-400 font-bold';
+            } else if (angle >= 30) {
+                badge.textContent = 'MAX DOWNFORCE SETUP (MONACO)';
+                badge.className = 'px-2.5 py-1 rounded bg-f1-red/20 border border-f1-red/40 font-mono text-xs text-f1-red font-bold';
+            } else {
+                badge.textContent = 'BALANCED SETUP (SILVERSTONE)';
+                badge.className = 'px-2.5 py-1 rounded bg-cyan-500/20 border border-cyan-500/40 font-mono text-xs text-f1-cyan font-bold';
+            }
+
+            // Visually rotate wing airfoil & scale vector arrows
+            const rot = (angle - 22) * -0.9;
+            document.getElementById('wingAirfoil').setAttribute('transform', `rotate(${rot} 15 10)`);
+
+            const dfScale = 0.7 + (angle / 40) * 0.65;
+            document.getElementById('downforceVector').setAttribute('transform', `translate(250, 55) scale(1, ${dfScale})`);
+
+            const dragScale = 0.6 + (angle / 40) * 0.8;
+            document.getElementById('dragVector').setAttribute('transform', `translate(415, 95) scale(${dragScale}, 1)`);
+        }
+
+        // ==========================================
+        // SLIDE 4: 2026 ACTIVE AERO Z-MODE / X-MODE
+        // ==========================================
+        function setActiveAeroMode(mode) {
+            const btnZ = document.getElementById('btnZMode');
+            const btnX = document.getElementById('btnXMode');
+            const frontFlap = document.getElementById('frontFlap2026');
+            const rearFlap = document.getElementById('rearFlap2026');
+            const statusText = document.getElementById('svgAeroStatus');
+            const flapState = document.getElementById('flapStateText');
+            const dragDelta = document.getElementById('dragDeltaText');
+            const s1 = document.getElementById('aero26Stream1');
+            const s2 = document.getElementById('aero26Stream2');
+
+            if (mode === 'Z') {
+                btnZ.className = 'px-4 py-1.5 rounded-lg font-mono text-xs font-bold bg-f1-red text-white transition';
+                btnX.className = 'px-4 py-1.5 rounded-lg font-mono text-xs font-bold text-gray-400 hover:text-white transition';
+                frontFlap.style.transform = 'rotate(-28deg)';
+                rearFlap.style.transform = 'rotate(-34deg)';
+                statusText.textContent = 'ACTIVE STATE: Z-MODE (MAX CORNERING DOWNFORCE)';
+                statusText.setAttribute('fill', '#E10600');
+                flapState.textContent = 'CLOSED (HIGH AoA)';
+                flapState.className = 'text-xs sm:text-sm font-bold text-f1-red';
+                dragDelta.textContent = '0% (MAX GRIP)';
+                s1.setAttribute('stroke', '#E10600');
+                s2.setAttribute('stroke', '#E10600');
+            } else {
+                btnX.className = 'px-4 py-1.5 rounded-lg font-mono text-xs font-bold bg-f1-cyan text-black transition';
+                btnZ.className = 'px-4 py-1.5 rounded-lg font-mono text-xs font-bold text-gray-400 hover:text-white transition';
+                frontFlap.style.transform = 'rotate(0deg)';
+                rearFlap.style.transform = 'rotate(0deg)';
+                statusText.textContent = 'ACTIVE STATE: X-MODE (LOW-DRAG STRAIGHTLINE)';
+                statusText.setAttribute('fill', '#00F0FF');
+                flapState.textContent = 'OPEN (FLAT PROFILE)';
+                flapState.className = 'text-xs sm:text-sm font-bold text-f1-cyan';
+                dragDelta.textContent = '-55% DRAG REDUCTION';
+                s1.setAttribute('stroke', '#00F0FF');
+                s2.setAttribute('stroke', '#00F0FF');
+            }
+        }
+
+        // ==========================================
+        // SLIDE 5: ERS HARVEST VS DEPLOY ANIMATION
+        // ==========================================
+        function setErsFlow(state) {
+            const btnH = document.getElementById('btnHarvest');
+            const btnD = document.getElementById('btnDeploy');
+            const p1 = document.getElementById('ersPath1');
+            const p2 = document.getElementById('ersPath2');
+            const cap = document.getElementById('ersFlowCaption');
+
+            if (state === 'harvest') {
+                btnH.className = 'px-2.5 py-1 rounded text-[11px] font-mono font-bold bg-f1-cyan/20 text-f1-cyan border border-f1-cyan/50';
+                btnD.className = 'px-2.5 py-1 rounded text-[11px] font-mono font-bold bg-white/5 text-gray-400 border border-white/10';
+                p1.setAttribute('d', 'M 150 167 L 245 167 L 245 147');
+                p2.setAttribute('d', 'M 300 115 L 335 115');
+                p1.setAttribute('stroke', '#00F0FF');
+                p2.setAttribute('stroke', '#00F0FF');
+                cap.textContent = 'REGENERATIVE BRAKING: WHEELS → MGU-K → BATTERY';
+                cap.setAttribute('fill', '#00F0FF');
+            } else {
+                btnD.className = 'px-2.5 py-1 rounded text-[11px] font-mono font-bold bg-f1-red/20 text-f1-red border border-f1-red/50';
+                btnH.className = 'px-2.5 py-1 rounded text-[11px] font-mono font-bold bg-white/5 text-gray-400 border border-white/10';
+                p1.setAttribute('d', 'M 245 147 L 245 167 L 150 167');
+                p2.setAttribute('d', 'M 335 115 L 300 115');
+                p1.setAttribute('stroke', '#E10600');
+                p2.setAttribute('stroke', '#E10600');
+                cap.textContent = 'TORQUE BOOST DEPLOYMENT: BATTERY → MGU-K → CRANKSHAFT';
+                cap.setAttribute('fill', '#E10600');
+            }
+        }
+
+        // ==========================================
+        // SLIDE 6: 2026 VS 2025 POWER SPLIT TOGGLE
+        // ==========================================
+        function setPuEra(era) {
+            const btn26 = document.getElementById('btnPu2026');
+            const btn25 = document.getElementById('btnPu2025');
+            const iceBar = document.getElementById('iceBar');
+            const elecBar = document.getElementById('elecBar');
+
+            if (era === '2026') {
+                btn26.className = 'px-3 py-1 rounded text-xs font-mono font-bold bg-f1-red text-white transition';
+                btn25.className = 'px-3 py-1 rounded text-xs font-mono font-bold text-gray-400 hover:text-white transition';
+                iceBar.style.width = '53.3%';
+                iceBar.textContent = '536 HP';
+                elecBar.style.width = '46.7%';
+                elecBar.textContent = '469 HP';
+                document.getElementById('iceLabel').textContent = 'ICE (1.6L V6): 400 kW (53%)';
+                document.getElementById('elecLabel').textContent = 'MGU-K ELECTRIC: 350 kW (47%)';
+                document.getElementById('mgukStat').textContent = '350 kW';
+                document.getElementById('mgukSub').textContent = '+192% vs 2025';
+                document.getElementById('recoveryStat').textContent = '8.5 MJ';
+                document.getElementById('recoverySub').textContent = '2.1× More Energy';
+                document.getElementById('fuelStat').textContent = '100%';
+                document.getElementById('fuelSub').textContent = 'Sustainable Fuel';
+            } else {
+                btn25.className = 'px-3 py-1 rounded text-xs font-mono font-bold bg-f1-red text-white transition';
+                btn26.className = 'px-3 py-1 rounded text-xs font-mono font-bold text-gray-400 hover:text-white transition';
+                iceBar.style.width = '83%';
+                iceBar.textContent = '~840 HP';
+                elecBar.style.width = '17%';
+                elecBar.textContent = '161 HP';
+                document.getElementById('iceLabel').textContent = 'ICE + MGU-H: ~630 kW (83%)';
+                document.getElementById('elecLabel').textContent = 'MGU-K ELECTRIC: 120 kW (17%)';
+                document.getElementById('mgukStat').textContent = '120 kW';
+                document.getElementById('mgukSub').textContent = '2014–2025 Limit';
+                document.getElementById('recoveryStat').textContent = '4.0 MJ';
+                document.getElementById('recoverySub').textContent = 'Previous Limit';
+                document.getElementById('fuelStat').textContent = 'E10';
+                document.getElementById('fuelSub').textContent = '10% Bio-Ethanol';
+            }
+        }
+
+        // ==========================================
+        // SLIDE 7: COMPOSITE PLY HIGHLIGHTER
+        // ==========================================
+        function highlightPly(type) {
+            const p0 = document.getElementById('ply0');
+            const p45 = document.getElementById('ply45');
+            const core = document.getElementById('plyCore');
+            const cap = document.getElementById('plyCaption');
+
+            if (type === '0') {
+                p0.style.opacity = '1';
+                p45.style.opacity = '0.25';
+                core.style.opacity = '0.25';
+                cap.textContent = '0° Unidirectional Plies: Resist longitudinal axial tension & chassis bending.';
+            } else if (type === '45') {
+                p0.style.opacity = '0.25';
+                p45.style.opacity = '1';
+                core.style.opacity = '0.25';
+                cap.textContent = '±45° Cross-Plies: Maximize torsional rigidity during high-G cornering loads.';
+            } else {
+                p0.style.opacity = '1';
+                p45.style.opacity = '1';
+                core.style.opacity = '1';
+                cap.textContent = 'Sandwich Panel Structure: High flexural rigidity (EI) at ultra-low areal density.';
+            }
+        }
+
+        // ==========================================
+        // SLIDE 8: HALO FIA STATIC LOAD TESTER
+        // ==========================================
+        function triggerHaloLoad(dir) {
+            const arrow = document.getElementById('haloForceArrow');
+            const label = document.getElementById('haloForceLabel');
+            const btnF = document.getElementById('btnLoadFrontal');
+            const btnL = document.getElementById('btnLoadLateral');
+            const btnV = document.getElementById('btnLoadVertical');
+
+            [btnF, btnL, btnV].forEach(b => b.className = 'px-2.5 py-1 rounded text-xs font-mono font-bold bg-white/10 text-gray-300 hover:text-white');
+
+            if (dir === 'frontal') {
+                btnF.className = 'px-2.5 py-1 rounded text-xs font-mono font-bold bg-f1-red text-white';
+                arrow.setAttribute('transform', 'translate(135, 35) rotate(0)');
+                label.textContent = 'F = 125 kN (~12.7 TONNES)';
+            } else if (dir === 'lateral') {
+                btnL.className = 'px-2.5 py-1 rounded text-xs font-mono font-bold bg-amber-500 text-black';
+                arrow.setAttribute('transform', 'translate(225, 22) rotate(35)');
+                label.textContent = 'F = 93 kN LATERAL IMPACT';
+            } else {
+                btnV.className = 'px-2.5 py-1 rounded text-xs font-mono font-bold bg-f1-cyan text-black';
+                arrow.setAttribute('transform', 'translate(255, 12) rotate(65)');
+                label.textContent = 'F = 116 kN VERTICAL CRUSH';
+            }
+        }
+
+        // ==========================================
+        // SLIDE 9: CORNERING LOAD TRANSFER SIMULATOR
+        // ==========================================
+        function updateCornerSim(val) {
+            const g = (val / 10).toFixed(1);
+            document.getElementById('cornerGLabel').textContent = `LATERAL ACCEL: ${g} G`;
+
+            const outerPct = Math.round(50 + (val / 50) * 26);
+            const innerPct = 100 - outerPct;
+
+            document.getElementById('outerLoadText').textContent = `${outerPct}% LOAD`;
+            document.getElementById('innerLoadText').textContent = `${innerPct}% LOAD`;
+
+            // Subtle chassis roll angle
+            const rollDeg = (val / 50) * 3.5;
+            document.getElementById('chassisRollGroup').style.transform = `rotate(${rollDeg}deg)`;
+        }
+
+        // ==========================================
+        // SLIDE 10: LIVE TELEMETRY OSCILLOSCOPE
+        // ==========================================
+        const telCanvas = document.getElementById('telemetryCanvas');
+        const telCtx = telCanvas.getContext('2d');
+        let telPhase = 0;
+        const throttleHistory = new Array(120).fill(50);
+        const rideHeightHistory = new Array(120).fill(40);
+
+        function resizeTelemetryCanvas() {
+            if (!telCanvas) return;
+            const rect = telCanvas.getBoundingClientRect();
+            if (rect.width > 0) {
+                telCanvas.width = rect.width;
+                telCanvas.height = rect.height;
+            }
+        }
+
+        function animateTelemetry() {
+            telPhase += 0.08;
+
+            // Simulate realistic corner-to-straight telemetry waveform
+            const throttleSim = Math.max(0, Math.min(100, 65 + Math.sin(telPhase * 0.7) * 35 + Math.cos(telPhase * 1.9) * 10));
+            const rideSim = Math.max(15, Math.min(85, 55 - throttleSim * 0.35 + Math.sin(telPhase * 3.2) * 5));
+
+            throttleHistory.push(throttleSim);
+            throttleHistory.shift();
+            rideHeightHistory.push(rideSim);
+            rideHeightHistory.shift();
+
+            // Update numeric telemetry readouts smoothly
+            if (Math.floor(telPhase * 10) % 4 === 0) {
+                const spd = Math.round(210 + throttleSim * 1.25);
+                const rpm = Math.round(9800 + throttleSim * 24);
+                const soc = (75 + Math.cos(telPhase * 0.3) * 8).toFixed(1);
+                const tire = (99 + Math.sin(telPhase * 0.5) * 4.5).toFixed(1);
+
+                document.getElementById('telSpeed').innerHTML = `${spd} <small class="text-xs text-gray-400">km/h</small>`;
+                document.getElementById('telRpm').textContent = rpm.toLocaleString();
+                document.getElementById('telSoc').textContent = `${soc}%`;
+                document.getElementById('telTire').textContent = `${tire}°C`;
+            }
+
+            // Render Oscilloscope Traces
+            if (telCanvas.width > 0 && telCanvas.height > 0) {
+                const w = telCanvas.width;
+                const h = telCanvas.height;
+                telCtx.clearRect(0, 0, w, h);
+
+                // Grid lines
+                telCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+                telCtx.lineWidth = 1;
+                for (let y = 20; y < h; y += 30) {
+                    telCtx.beginPath();
+                    telCtx.moveTo(0, y);
+                    telCtx.lineTo(w, y);
+                    telCtx.stroke();
+                }
+
+                // Draw Throttle / MGU-K Trace (Red)
+                telCtx.strokeStyle = '#E10600';
+                telCtx.lineWidth = 2.2;
+                telCtx.beginPath();
+                throttleHistory.forEach((val, idx) => {
+                    const x = (idx / (throttleHistory.length - 1)) * w;
+                    const y = h - (val / 100) * (h - 20) - 10;
+                    if (idx === 0) telCtx.moveTo(x, y);
+                    else telCtx.lineTo(x, y);
+                });
+                telCtx.stroke();
+
+                // Draw Ride Height Trace (Cyan)
+                telCtx.strokeStyle = '#00F0FF';
+                telCtx.lineWidth = 2;
+                telCtx.beginPath();
+                rideHeightHistory.forEach((val, idx) => {
+                    const x = (idx / (rideHeightHistory.length - 1)) * w;
+                    const y = h - (val / 100) * (h - 20) - 10;
+                    if (idx === 0) telCtx.moveTo(x, y);
+                    else telCtx.lineTo(x, y);
+                });
+                telCtx.stroke();
+            }
+
+            requestAnimationFrame(animateTelemetry);
+        }
+
+        window.addEventListener('resize', resizeTelemetryCanvas);
+        window.onload = function () {
+            updateUI();
+            resizeTelemetryCanvas();
+            animateTelemetry();
+        };
+    </script>
+</body>
+</html>
